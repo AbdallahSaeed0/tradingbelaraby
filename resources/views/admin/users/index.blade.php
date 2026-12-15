@@ -139,6 +139,7 @@
                                 <th>User</th>
                                 <th>Email</th>
                                 <th>Phone</th>
+                                <th>Country</th>
                                 <th>Status</th>
                                 <th>Verified</th>
                                 <th>Enrollments</th>
@@ -173,6 +174,7 @@
                                     </td>
                                     <td>{{ $user->email }}</td>
                                     <td>{{ $user->phone ?? '-' }}</td>
+                                    <td>{{ $user->country ?: '-' }}</td>
                                     <td>
                                         <span
                                             class="badge {{ $user->is_active ? 'bg-success' : 'bg-danger' }} status-badge"
@@ -284,7 +286,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="10" class="text-center py-4">
+                                    <td colspan="11" class="text-center py-4">
                                         <div class="text-muted">
                                             <i class="fa fa-users fa-3x mb-3"></i>
                                             <h5>No users found</h5>
@@ -363,7 +365,7 @@
 
                 // Show loading state
                 if (tableBody) {
-                    tableBody.innerHTML = '<tr><td colspan="10" class="text-center py-4"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></td></tr>';
+                    tableBody.innerHTML = '<tr><td colspan="11" class="text-center py-4"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></td></tr>';
                 }
                 if (mobileList) {
                     mobileList.innerHTML = '<div class="text-center py-4"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></div>';
@@ -417,7 +419,7 @@
                     .catch(error => {
                         console.error('Error:', error);
                         if (tableBody) {
-                            tableBody.innerHTML = '<tr><td colspan="10" class="text-center py-4 text-danger">Error loading data. Please try again.</td></tr>';
+                            tableBody.innerHTML = '<tr><td colspan="11" class="text-center py-4 text-danger">Error loading data. Please try again.</td></tr>';
                         }
                         if (mobileList) {
                             mobileList.innerHTML = '<div class="text-center py-4 text-danger">Error loading data. Please try again.</div>';

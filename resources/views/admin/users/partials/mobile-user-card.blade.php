@@ -13,6 +13,9 @@
     if ($user->phone) {
         $stats[] = ['icon' => 'fa-phone', 'text' => e($user->phone)];
     }
+    if ($user->country) {
+        $stats[] = ['icon' => 'fa-globe', 'text' => e($user->country)];
+    }
     $stats[] = ['icon' => 'fa-envelope', 'text' => e($user->email)];
     $stats[] = ['icon' => 'fa-clock', 'text' => 'Last visit: ' . ($user->last_visit_at ? $user->last_visit_at->diffForHumans() : '-')];
 
