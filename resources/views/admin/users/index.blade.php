@@ -174,7 +174,13 @@
                                     </td>
                                     <td>{{ $user->email }}</td>
                                     <td>{{ $user->phone ?? '-' }}</td>
-                                    <td>{{ $user->country ?: '-' }}</td>
+                                    <td>
+                                        @if ($user->country)
+                                            <span title="{{ \App\Support\Countries::name($user->country) }}" style="cursor: help;">{{ $user->country }}</span>
+                                        @else
+                                            -
+                                        @endif
+                                    </td>
                                     <td>
                                         <span
                                             class="badge {{ $user->is_active ? 'bg-success' : 'bg-danger' }} status-badge"
