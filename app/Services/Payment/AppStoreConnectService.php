@@ -184,7 +184,7 @@ class AppStoreConnectService
         }
         $steps[] = "create offer {$coupon->code} on {$productId}: price {$applePrice} ({$territory}), course price {$course->price}";
 
-        $customCodes = (int) ($coupon->usage_limit ?: 1000);
+        $customCodes = $this->appleCodeCount($coupon);
         $steps[] = "add custom code {$coupon->code} ({$customCodes} redemptions, expires {$coupon->end_date->toDateString()})";
 
         if ($dryRun) {
@@ -259,8 +259,27 @@ class AppStoreConnectService
             $coupon->end_date->lt($today) => 'coupon has expired',
             $coupon->start_date->gt($today) => 'coupon has not started yet (it is created on the start date)',
             $coupon->calculateDiscount((float) $coupon->course->price) <= 0 => 'coupon gives no discount',
+            $this->appleCodeCount($coupon) === null => 'Apple codes allow at least ' . self::APPLE_CODE_COUNTS[0]
+                . " redemptions, but this coupon is limited to {$coupon->usage_limit} (it still works on Android)",
             default => null,
         };
+    }
+
+    /**
+     * Apple only accepts these sizes for a custom code. A coupon's limit is rounded down so
+     * iPhone never allows more uses than the coupon; no limit means 1000.
+     */
+    private const APPLE_CODE_COUNTS = [500, 1000, 1500, 2000, 2500, 5000, 7500, 10000, 15000, 20000, 25000];
+
+    private function appleCodeCount(Coupon $coupon): ?int
+    {
+        if (! $coupon->usage_limit) {
+            return 1000;
+        }
+
+        $allowed = array_filter(self::APPLE_CODE_COUNTS, fn ($n) => $n <= (int) $coupon->usage_limit);
+
+        return $allowed ? max($allowed) : null;
     }
 
     private function offerSignature(Coupon $coupon): string
