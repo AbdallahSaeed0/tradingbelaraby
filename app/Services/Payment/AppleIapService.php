@@ -10,6 +10,9 @@ use RuntimeException;
 
 class AppleIapService
 {
+    /** offerType value Apple uses for purchases made with an offer code. */
+    public const OFFER_TYPE_OFFER_CODE = 3;
+
     private const PRODUCTION_URL = 'https://api.storekit.itunes.apple.com/inApps/v1/transactions/';
 
     private const SANDBOX_URL = 'https://api.storekit-sandbox.itunes.apple.com/inApps/v1/transactions/';
@@ -37,7 +40,10 @@ class AppleIapService
      * has a per-transaction JWS, not a legacy whole-app receipt, so the App Store Server API
      * (looked up by transaction ID) is the only reliable way to verify a purchase server-side.
      *
-     * @return array{transaction_id: string, product_id: string}
+     * `offer_type` is 3 when the purchase came from an App Store offer code, and `price` is
+     * what the customer actually paid (in the storefront `currency`), or null if Apple left it out.
+     *
+     * @return array{transaction_id: string, product_id: string, offer_type: ?int, offer_identifier: ?string, price: ?float, currency: ?string}
      */
     public function verifyPurchase(string $receiptData, string $transactionId, string $expectedProductId): array
     {
@@ -74,6 +80,11 @@ class AppleIapService
         return [
             'transaction_id' => $entryTransactionId,
             'product_id' => $entryProductId,
+            'offer_type' => isset($payload['offerType']) ? (int) $payload['offerType'] : null,
+            'offer_identifier' => isset($payload['offerIdentifier']) ? (string) $payload['offerIdentifier'] : null,
+            // Apple sends the price in milliunits (1990 = 1.99).
+            'price' => isset($payload['price']) ? ((int) $payload['price']) / 1000 : null,
+            'currency' => isset($payload['currency']) ? (string) $payload['currency'] : null,
         ];
     }
 

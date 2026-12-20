@@ -28,6 +28,10 @@ class Coupon extends Model
         'per_user_limit',
         'used_count',
         'is_active',
+        'apple_offer_code_id',
+        'apple_custom_code_id',
+        'apple_offer_signature',
+        'apple_sync_status',
     ];
 
     protected $casts = [

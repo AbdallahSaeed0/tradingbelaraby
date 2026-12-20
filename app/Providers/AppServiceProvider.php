@@ -16,6 +16,7 @@ use App\Models\Homework;
 use App\Models\Quiz;
 use App\Models\LiveClass;
 use App\Observers\CourseObserver;
+use App\Observers\CouponObserver;
 use App\Observers\CourseSectionObserver;
 use App\Observers\CourseLectureObserver;
 use App\Observers\HomeworkObserver;
@@ -51,6 +52,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Course::observe(CourseObserver::class);
+        \App\Models\Coupon::observe(CouponObserver::class);
         CourseSection::observe(CourseSectionObserver::class);
         CourseLecture::observe(CourseLectureObserver::class);
         Homework::observe(HomeworkObserver::class);

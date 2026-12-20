@@ -74,6 +74,13 @@
                             </div>
                         </div>
 
+                        <div class="row mb-3">
+                            <div class="col-12 admin-detail-field">
+                                <strong><i class="fab fa-apple me-1"></i>iPhone (App Store)</strong>
+                                <span class="admin-detail-value">{{ $coupon->apple_sync_status ?? 'Not synced yet' }}</span>
+                            </div>
+                        </div>
+
                         <div class="row mb-0">
                             <div class="col-md-6 admin-detail-field">
                                 <strong>Course Scope</strong>

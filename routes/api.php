@@ -112,6 +112,7 @@ Route::middleware('auth:sanctum')->group(function () {
 // Order API Routes (Protected)
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/orders', [OrderController::class, 'store'])->name('api.orders.store');
+    Route::post('/coupons/validate', [OrderController::class, 'validateCoupon'])->name('api.coupons.validate');
     Route::get('/orders', [OrderController::class, 'index'])->name('api.orders.index');
     Route::get('/orders/{id}', [OrderController::class, 'show'])->name('api.orders.show');
     Route::post('/orders/{id}/cancel', [OrderController::class, 'cancel'])->name('api.orders.cancel');

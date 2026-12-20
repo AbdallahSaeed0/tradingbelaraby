@@ -2,6 +2,7 @@
 
 namespace App\Services\Payment;
 
+use App\Models\Coupon;
 use App\Models\Course;
 use Firebase\JWT\JWT;
 use Illuminate\Http\Client\Response;
@@ -116,6 +117,228 @@ class AppStoreConnectService
         }
 
         return $steps;
+    }
+
+    /**
+     * Mirror a coupon as an App Store offer code with the same custom code, so students on iPhone
+     * can redeem it (from Apple's link or the app's "Redeem Promo Code" sheet).
+     *
+     * Only single-course coupons open to all users can be mirrored: one custom code can only be
+     * active on one In-App Purchase, and Apple codes can't be limited to a user. When the coupon
+     * changes, the old offer is turned off and a new one created. With $dryRun nothing is written.
+     *
+     * @return list<string> human-readable steps performed (or planned)
+     */
+    public function syncOfferCode(Coupon $coupon, bool $dryRun = false): array
+    {
+        if (! $this->isConfigured()) {
+            throw new RuntimeException('App Store Connect API is not configured (APPLE_ASC_KEY_ID / key file).');
+        }
+
+        $steps = [];
+        $reason = $this->offerCodeIneligibility($coupon);
+        $signature = $reason === null ? $this->offerSignature($coupon) : null;
+
+        $hasOffer = $coupon->apple_offer_code_id || $coupon->apple_custom_code_id;
+        if ($hasOffer && $signature !== null && $signature === $coupon->apple_offer_signature) {
+            return ['App Store offer code is up to date'];
+        }
+
+        if ($hasOffer) {
+            $steps[] = 'turn off the previous App Store offer code';
+            if (! $dryRun) {
+                $this->deactivateOfferCode($coupon->apple_offer_code_id, $coupon->apple_custom_code_id);
+            }
+        }
+
+        if ($reason !== null) {
+            $steps[] = "no App Store offer code: {$reason}";
+            if (! $dryRun) {
+                $coupon->forceFill([
+                    'apple_offer_code_id' => null,
+                    'apple_custom_code_id' => null,
+                    'apple_offer_signature' => null,
+                    'apple_sync_status' => "Not on App Store: {$reason}",
+                ])->saveQuietly();
+            }
+
+            return $steps;
+        }
+
+        $course = $coupon->course;
+        $productId = $this->appleIapService->expectedProductIdForCourse($course->id);
+        $iap = $this->findInAppPurchase($this->appId(), $productId);
+        if ($iap === null) {
+            throw new RuntimeException("The course's App Store product {$productId} doesn't exist yet.");
+        }
+        $iapState = $iap['attributes']['state'] ?? 'UNKNOWN';
+        if ($iapState !== 'APPROVED') {
+            throw new RuntimeException("The course's App Store product is {$iapState}; Apple only allows offer codes once it is approved.");
+        }
+
+        $territory = config('services.apple.asc_base_territory', 'SAU');
+        $targetPrice = max(0.0, (float) $course->price - $coupon->calculateDiscount((float) $course->price));
+        [$basePointId, $applePrice] = $this->closestPricePoint($iap['id'], $territory, $targetPrice);
+        if ($targetPrice <= 0 && $applePrice > 0) {
+            throw new RuntimeException('Apple offered no free price point for this product.');
+        }
+        $steps[] = "create offer {$coupon->code} on {$productId}: price {$applePrice} ({$territory}), course price {$course->price}";
+
+        $customCodes = (int) ($coupon->usage_limit ?: 1000);
+        $steps[] = "add custom code {$coupon->code} ({$customCodes} redemptions, expires {$coupon->end_date->toDateString()})";
+
+        if ($dryRun) {
+            return $steps;
+        }
+
+        $prices = array_merge(
+            [$territory => $basePointId],
+            $this->equalizedPricePoints($basePointId),
+        );
+        $offerCodeId = $this->createOfferCode($iap['id'], $coupon, $prices);
+
+        // Saved straight away so a failure below doesn't leave an offer we have lost track of.
+        $coupon->forceFill(['apple_offer_code_id' => $offerCodeId, 'apple_custom_code_id' => null])->saveQuietly();
+
+        $customCodeId = $this->request('post', '/v1/inAppPurchaseOfferCodeCustomCodes', [
+            'data' => [
+                'type' => 'inAppPurchaseOfferCodeCustomCodes',
+                'attributes' => [
+                    'customCode' => $coupon->code,
+                    'numberOfCodes' => $customCodes,
+                    'expirationDate' => $coupon->end_date->toDateString(),
+                ],
+                'relationships' => [
+                    'offerCode' => ['data' => ['type' => 'inAppPurchaseOfferCodes', 'id' => $offerCodeId]],
+                ],
+            ],
+        ])->json('data.id');
+
+        $coupon->forceFill([
+            'apple_custom_code_id' => $customCodeId,
+            'apple_offer_signature' => $signature,
+            'apple_sync_status' => "On App Store: price {$applePrice} ({$territory}) on {$productId}",
+        ])->saveQuietly();
+
+        Log::info('App Store offer code synced', ['coupon_id' => $coupon->id, 'steps' => $steps]);
+
+        return $steps;
+    }
+
+    /**
+     * Turn off an App Store offer code and its custom code. Missing IDs are skipped.
+     */
+    public function deactivateOfferCode(?string $offerCodeId, ?string $customCodeId): void
+    {
+        if ($customCodeId) {
+            $this->request('patch', "/v1/inAppPurchaseOfferCodeCustomCodes/{$customCodeId}", [
+                'data' => ['type' => 'inAppPurchaseOfferCodeCustomCodes', 'id' => $customCodeId, 'attributes' => ['active' => false]],
+            ]);
+        }
+
+        if ($offerCodeId) {
+            $this->request('patch', "/v1/inAppPurchaseOfferCodes/{$offerCodeId}", [
+                'data' => ['type' => 'inAppPurchaseOfferCodes', 'id' => $offerCodeId, 'attributes' => ['active' => false]],
+            ]);
+        }
+    }
+
+    /**
+     * Why a coupon can't become an App Store offer code right now, or null if it can.
+     */
+    private function offerCodeIneligibility(Coupon $coupon): ?string
+    {
+        $today = now()->startOfDay();
+
+        return match (true) {
+            ! $coupon->is_active => 'coupon is inactive',
+            $coupon->scope !== 'specific_course' || ! $coupon->course => 'Apple codes must be for one course (this coupon is for all courses)',
+            $coupon->user_scope === 'specific_user' => "Apple codes can't be limited to one user",
+            $coupon->course->is_free || (float) $coupon->course->price <= 0 => 'the course is free',
+            ! preg_match('/^[A-Z0-9]{1,64}$/', (string) $coupon->code) => 'Apple codes may only use letters and numbers (no spaces or symbols)',
+            $coupon->end_date->lt($today) => 'coupon has expired',
+            $coupon->start_date->gt($today) => 'coupon has not started yet (it is created on the start date)',
+            $coupon->calculateDiscount((float) $coupon->course->price) <= 0 => 'coupon gives no discount',
+            default => null,
+        };
+    }
+
+    private function offerSignature(Coupon $coupon): string
+    {
+        return md5(implode('|', [
+            $coupon->code, $coupon->course_id, $coupon->discount_type, $coupon->discount_value,
+            $coupon->course->price, $coupon->end_date->toDateString(), $coupon->usage_limit,
+        ]));
+    }
+
+    /**
+     * @param array<string, string> $prices territory ID => price point ID
+     */
+    private function createOfferCode(string $iapId, Coupon $coupon, array $prices): string
+    {
+        $included = [];
+        $refs = [];
+        $i = 0;
+        foreach ($prices as $territoryId => $pricePointId) {
+            $ref = '${price' . (++$i) . '}';
+            $refs[] = ['type' => 'inAppPurchaseOfferPrices', 'id' => $ref];
+            $included[] = [
+                'type' => 'inAppPurchaseOfferPrices',
+                'id' => $ref,
+                'relationships' => [
+                    'pricePoint' => ['data' => ['type' => 'inAppPurchasePricePoints', 'id' => $pricePointId]],
+                    'territory' => ['data' => ['type' => 'territories', 'id' => $territoryId]],
+                ],
+            ];
+        }
+
+        return $this->request('post', '/v1/inAppPurchaseOfferCodes', [
+            'data' => [
+                'type' => 'inAppPurchaseOfferCodes',
+                'attributes' => [
+                    'name' => $this->truncate("Coupon {$coupon->code}", 64),
+                    'customerEligibilities' => ['NON_SPENDER', 'ACTIVE_SPENDER', 'CHURNED_SPENDER'],
+                ],
+                'relationships' => [
+                    'inAppPurchase' => ['data' => ['type' => 'inAppPurchases', 'id' => $iapId]],
+                    'prices' => ['data' => $refs],
+                ],
+            ],
+            'included' => $included,
+        ])->json('data.id');
+    }
+
+    /**
+     * The same price in every other territory, as Apple equalizes it.
+     *
+     * @return array<string, string> territory ID => price point ID
+     */
+    private function equalizedPricePoints(string $pricePointId): array
+    {
+        $result = [];
+        $path = "/v1/inAppPurchasePricePoints/{$pricePointId}/equalizations";
+        $query = ['include' => 'territory', 'limit' => 200];
+        $pages = 0;
+
+        while ($path !== null) {
+            if (++$pages > 20) {
+                throw new RuntimeException('Too many equalized price point pages from App Store Connect.');
+            }
+
+            $response = $this->request('get', $path, $query);
+            foreach ($response->json('data', []) as $point) {
+                $territoryId = $point['relationships']['territory']['data']['id'] ?? null;
+                if ($territoryId) {
+                    $result[$territoryId] = $point['id'];
+                }
+            }
+
+            $next = $response->json('links.next');
+            $path = $next ? substr($next, strlen(self::API_BASE)) : null;
+            $query = [];
+        }
+
+        return $result;
     }
 
     /**

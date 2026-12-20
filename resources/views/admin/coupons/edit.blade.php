@@ -247,6 +247,21 @@
                             </div>
                         </div>
                     </div>
+
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fab fa-apple me-2"></i>iPhone (App Store)</h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="mb-2 small">
+                                {{ $coupon->apple_sync_status ?? 'Not synced yet. Saving the coupon sends it to the App Store.' }}
+                            </p>
+                            <p class="mb-0 small text-muted">
+                                iPhone students redeem the same code from the app's "Redeem Promo Code" button.
+                                Apple only accepts codes for one course, open to all users, using letters and numbers only.
+                            </p>
+                        </div>
+                    </div>
                 </div>
             </div>
         </form>

@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\CourseEnrollment;
 use App\Models\Coupon;
+use App\Models\CouponUsage;
 use App\Support\CheckoutPricing;
 use App\Services\Payment\AppleIapService;
 use App\Services\Payment\GooglePlayService;
@@ -46,6 +47,8 @@ class OrderController extends Controller
             'google_product_id'     => 'required_if:payment_method,google_play|string|max:255',
             'google_purchase_token' => 'required_if:payment_method,google_play|string',
         ]);
+
+        $appleVerification = null;
 
         DB::beginTransaction();
         try {
@@ -88,7 +91,7 @@ class OrderController extends Controller
                 }
 
                 try {
-                    $appleIapService->verifyPurchase(
+                    $appleVerification = $appleIapService->verifyPurchase(
                         (string) $request->apple_receipt,
                         (string) $request->apple_transaction_id,
                         $appleIapService->expectedProductIdForCourse($course->id),
@@ -152,13 +155,23 @@ class OrderController extends Controller
             $discountAmount = 0;
             $couponId = null;
 
+            $coupon = null;
+
             // Apply coupon if provided (not for App Store / Google Play purchases, which have fixed catalog prices)
             if ($request->coupon_code && !in_array($request->payment_method, ['apple_iap', 'google_play'])) {
-                $coupon = Coupon::where('code', strtoupper($request->coupon_code))->first();
-                if ($coupon && $coupon->isValidForUser($user)) {
-                    $discountAmount = $coupon->calculateDiscount($subtotal);
+                $resolved = $this->resolveCoupon((string) $request->coupon_code, $user, $courses);
+                if ($resolved['coupon']) {
+                    $coupon = $resolved['coupon'];
+                    $discountAmount = $resolved['discount'];
                     $couponId = $coupon->id;
                 }
+            }
+
+            // A free App Store offer code: the student paid nothing, so record the order as fully discounted.
+            $redeemedAppleOfferCode = $appleVerification
+                && $appleVerification['offer_type'] === AppleIapService::OFFER_TYPE_OFFER_CODE;
+            if ($redeemedAppleOfferCode && $appleVerification['price'] !== null && $appleVerification['price'] <= 0) {
+                $discountAmount = (float) $subtotal;
             }
 
             $total = $subtotal - $discountAmount;
@@ -250,7 +263,14 @@ class OrderController extends Controller
                             'notes'              => $request->payment_method === 'bank_transfer'
                                 ? 'Bank transfer reference: ' . ($request->transaction_reference ?? 'Not provided')
                                 : ($request->payment_method === 'apple_iap'
-                                    ? 'Verified App Store purchase'
+                                    ? ($redeemedAppleOfferCode
+                                        ? 'Verified App Store purchase (offer code redeemed'
+                                            . ($appleVerification['offer_identifier'] ? ': ' . $appleVerification['offer_identifier'] : '')
+                                            . ($appleVerification['price'] !== null
+                                                ? ', paid ' . $appleVerification['price'] . ' ' . ($appleVerification['currency'] ?? '')
+                                                : '')
+                                            . ')'
+                                        : 'Verified App Store purchase')
                                     : ($request->payment_method === 'google_play'
                                         ? 'Verified Google Play purchase'
                                         : null)),
@@ -261,6 +281,16 @@ class OrderController extends Controller
 
             if ($total == 0 || in_array($request->payment_method, ['apple_iap', 'google_play'])) {
                 $order->update(['status' => 'completed']);
+            }
+
+            if ($coupon) {
+                CouponUsage::create([
+                    'coupon_id' => $coupon->id,
+                    'user_id' => $user->id,
+                    'order_id' => $order->id,
+                    'used_at' => now(),
+                ]);
+                $coupon->incrementUsage();
             }
 
             DB::commit();
@@ -288,6 +318,78 @@ class OrderController extends Controller
                 'message' => 'Failed to create order: ' . $e->getMessage(),
             ], 500);
         }
+    }
+
+    /**
+     * Check a coupon code against the courses being bought, before the order is placed.
+     */
+    public function validateCoupon(Request $request): JsonResponse
+    {
+        $user = Auth::user();
+
+        $request->validate([
+            'coupon_code'  => 'required|string|max:50',
+            'course_ids'   => 'required|array|min:1',
+            'course_ids.*' => 'exists:courses,id',
+        ]);
+
+        $courses = Course::whereIn('id', $request->course_ids)->get();
+        $resolved = $this->resolveCoupon((string) $request->coupon_code, $user, $courses);
+
+        if (!$resolved['coupon']) {
+            return response()->json([
+                'success' => false,
+                'message' => $resolved['message'],
+            ], 422);
+        }
+
+        $subtotal = (float) $courses->sum('price');
+        $coupon = $resolved['coupon'];
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Coupon applied',
+            'data' => [
+                'code' => $coupon->code,
+                'discount_type' => $coupon->discount_type,
+                'discount_value' => (float) $coupon->discount_value,
+                'subtotal' => $subtotal,
+                'discount' => $resolved['discount'],
+                'total' => max(0, $subtotal - $resolved['discount']),
+            ],
+        ]);
+    }
+
+    /**
+     * Find a coupon the user may use on these courses and work out its discount.
+     *
+     * @return array{coupon: ?Coupon, discount: float, message: ?string}
+     */
+    private function resolveCoupon(string $code, $user, $courses): array
+    {
+        CouponUsage::pruneOrphanedUsages();
+
+        $coupon = Coupon::where('code', strtoupper(trim($code)))->first();
+
+        if (!$coupon) {
+            return ['coupon' => null, 'discount' => 0.0, 'message' => 'Invalid coupon code'];
+        }
+
+        if (!$coupon->isValidForUser($user)) {
+            return ['coupon' => null, 'discount' => 0.0, 'message' => 'This coupon is not valid for you or has reached its usage limit'];
+        }
+
+        $eligible = $courses->filter(fn ($course) => $coupon->appliesToCourse($course));
+        if ($eligible->isEmpty()) {
+            return ['coupon' => null, 'discount' => 0.0, 'message' => 'This coupon does not apply to these courses'];
+        }
+
+        $discount = $coupon->calculateDiscount((float) $eligible->sum('price'));
+        if ($discount <= 0) {
+            return ['coupon' => null, 'discount' => 0.0, 'message' => 'This coupon does not apply to these courses'];
+        }
+
+        return ['coupon' => $coupon, 'discount' => (float) $discount, 'message' => null];
     }
 
     /**

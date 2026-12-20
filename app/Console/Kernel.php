@@ -17,6 +17,8 @@ class Kernel extends ConsoleKernel
         $schedule->job(new \App\Jobs\SendLiveClassUpcomingRemindersJob)->everyFiveMinutes();
         $schedule->job(new \App\Jobs\SendInactiveCourseNudgesJob)->daily();
         $schedule->command('sitemap:generate')->daily();
+        // Coupons whose start date has arrived get their App Store offer code.
+        $schedule->command('app-store:sync-offer-codes')->dailyAt('00:30');
         $schedule->command('blogs:publish-scheduled')->everyMinute();
         $schedule->command('orders:expire-pending')->everyFiveMinutes();
     }
