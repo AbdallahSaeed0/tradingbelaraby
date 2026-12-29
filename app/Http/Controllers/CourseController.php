@@ -116,7 +116,7 @@ class CourseController extends Controller
         $searchQuery = $request->get('q', '');
 
         if ($request->filled('q')) {
-            $query->where('name', 'like', '%' . $request->q . '%');
+            $query->searchName($request->q);
         }
 
         // Apply category filter if provided
@@ -149,7 +149,7 @@ class CourseController extends Controller
             ->withCount(['courses' => function($query) use ($searchQuery) {
                 $query->where('status', 'published');
                 if ($searchQuery) {
-                    $query->where('name', 'like', '%' . $searchQuery . '%');
+                    $query->searchName($searchQuery);
                 }
             }])
             ->orderBy('name')

@@ -572,6 +572,18 @@ class Course extends Model
     }
 
     /**
+     * Scope for courses whose English or Arabic name contains the text
+     */
+    public function scopeSearchName($query, $text)
+    {
+        // Grouped, so the "or" cannot bypass other conditions such as published()
+        return $query->where(function ($q) use ($text) {
+            $q->where('name', 'like', '%' . $text . '%')
+                ->orWhere('name_ar', 'like', '%' . $text . '%');
+        });
+    }
+
+    /**
      * The price a student pays now. Once the discount end date passes this is the original price,
      * everywhere it is read, even before courses:end-expired-discounts has updated the row.
      */
