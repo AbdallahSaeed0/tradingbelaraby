@@ -146,7 +146,7 @@ class CourseController extends Controller
 
         // Get categories for the sidebar filter
         $categories = CourseCategory::active()
-            ->withCount(['courses' => function($query) use ($searchQuery) {
+            ->withCount(['courses as matching_courses_count' => function($query) use ($searchQuery) { // courses_count is an accessor that ignores the search
                 $query->where('status', 'published');
                 if ($searchQuery) {
                     $query->searchName($searchQuery);

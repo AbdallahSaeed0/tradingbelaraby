@@ -25,7 +25,7 @@
                 @php
                     $activeCategory = request('category');
                     $sortParam = request('sort');
-                    $allCount = $categories->sum('courses_count');
+                    $allCount = $categories->sum('matching_courses_count');
                 @endphp
                 <div class="col-lg-3 mb-4 mb-lg-0">
                     <aside class="search-cats">
@@ -42,10 +42,10 @@
                             @foreach ($categories as $category)
                                 @php $isActive = (string) $activeCategory === (string) $category->id; @endphp
                                 <a href="{{ route('courses.search', array_filter(['q' => $searchQuery, 'category' => $category->id, 'sort' => $sortParam])) }}"
-                                    class="search-cat {{ $isActive ? 'is-active' : '' }} {{ $category->courses_count ? '' : 'is-empty' }}"
+                                    class="search-cat {{ $isActive ? 'is-active' : '' }} {{ $category->matching_courses_count ? '' : 'is-empty' }}"
                                     @if ($isActive) aria-current="page" @endif>
                                     <span class="search-cat-name">{{ \App\Helpers\TranslationHelper::getLocalizedContent($category->name, $category->name_ar) }}</span>
-                                    <span class="search-cat-count">{{ $category->courses_count }}</span>
+                                    <span class="search-cat-count">{{ $category->matching_courses_count }}</span>
                                 </a>
                             @endforeach
                         </nav>
