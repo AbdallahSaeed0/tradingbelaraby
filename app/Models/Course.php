@@ -26,6 +26,7 @@ class Course extends Model
         'duration',
         'price',
         'original_price',
+        'discount_ends_at',
         'allow_lifetime',
         'allow_subscription',
         'certificate_template',
@@ -85,6 +86,7 @@ class Course extends Model
         'faq_course_ar' => 'array',
         'price' => 'decimal:2',
         'original_price' => 'decimal:2',
+        'discount_ends_at' => 'datetime',
         'average_rating' => 'decimal:2',
         'is_featured' => 'boolean',
         'show_in_top_discounted' => 'boolean',
@@ -567,6 +569,34 @@ class Course extends Model
     public function scopeByRating($query, $minRating)
     {
         return $query->where('average_rating', '>=', $minRating);
+    }
+
+    /**
+     * The price a student pays now. Once the discount end date passes this is the original price,
+     * everywhere it is read, even before courses:end-expired-discounts has updated the row.
+     */
+    public function getPriceAttribute($value)
+    {
+        $original = $this->attributes['original_price'] ?? null;
+        $endsAt = $this->attributes['discount_ends_at'] ?? null;
+
+        if ($value !== null && $endsAt && (float) $original > (float) $value && $this->asDateTime($endsAt)->isPast()) {
+            $value = $original;
+        }
+
+        return $value === null ? null : $this->asDecimal($value, 2);
+    }
+
+    /**
+     * When the running discount ends, or null when there is nothing to count down to.
+     */
+    public function discountCountdownEndsAt(): ?\Carbon\CarbonInterface
+    {
+        if (!$this->discount_ends_at?->isFuture() || $this->is_free || $this->price <= 0 || !$this->is_discounted) {
+            return null;
+        }
+
+        return $this->discount_ends_at;
     }
 
     /**

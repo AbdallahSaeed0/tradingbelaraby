@@ -80,6 +80,11 @@
                                     @endif
                                 </span>
                             </li>
+                            @if ($course->discountCountdownEndsAt() && !(auth()->check() && auth()->user()->hasCourseAccess($course->id)))
+                                <li class="list-group-item">
+                                    @include('partials.courses.discount-countdown', ['variant' => 'panel'])
+                                </li>
+                            @endif
                             <li class="list-group-item d-flex align-items-center"><i
                                     class="fa fa-home me-2 text-orange"></i> <span
                                     class="fw-bold">{{ custom_trans('instructor', 'front') }}:</span>
@@ -483,6 +488,11 @@
                                     @endif
                                 </span>
                             </li>
+                            @if ($course->discountCountdownEndsAt() && !(auth()->check() && auth()->user()->hasCourseAccess($course->id)))
+                                <li class="list-group-item">
+                                    @include('partials.courses.discount-countdown', ['variant' => 'panel'])
+                                </li>
+                            @endif
                             <li class="list-group-item d-flex align-items-center"><i class="fa fa-home me-2 text-orange"></i> <span class="fw-bold">{{ custom_trans('instructor', 'front') }}:</span>
                                 <span class="ms-auto text-end">{{ $course->instructorNamesLabel() ?: custom_trans('Not Found', 'front') }}</span>
                             </li>

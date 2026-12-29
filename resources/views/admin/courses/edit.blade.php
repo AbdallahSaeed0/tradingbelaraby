@@ -681,6 +681,7 @@
                                 @enderror
                             </div>
                             </div>
+                            @include('admin.courses.partials.discount-end', ['course' => $course])
                             <div class="col-md-12 mb-3" id="discount_preview" style="display: none;">
                                 <div class="alert alert-info mb-0">
                                     <i class="fas fa-info-circle me-2"></i>

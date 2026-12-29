@@ -161,6 +161,7 @@ class CoursesController extends Controller
             'instructor_ids.*' => 'required|exists:admins,id',
             'original_price' => 'nullable|numeric|min:0',
             'price' => 'nullable|numeric|min:0',
+            'discount_ends_at' => 'nullable|date',
             'allow_lifetime' => 'nullable|boolean',
             'allow_subscription' => 'nullable|boolean',
             'plans' => 'nullable|array',
@@ -249,6 +250,8 @@ class CoursesController extends Controller
                 $data['price'] = 0;
             }
         }
+
+        $data['discount_ends_at'] = $this->discountEndsAt($data);
 
         // Handle file uploads
         if ($request->hasFile('image')) {
@@ -413,6 +416,7 @@ class CoursesController extends Controller
             'instructor_ids.*' => 'required|exists:admins,id',
             'original_price' => 'nullable|numeric|min:0',
             'price' => 'nullable|numeric|min:0',
+            'discount_ends_at' => 'nullable|date',
             'allow_lifetime' => 'nullable|boolean',
             'allow_subscription' => 'nullable|boolean',
             'plans' => 'nullable|array',
@@ -526,6 +530,8 @@ class CoursesController extends Controller
 
         $removeExistingBook = $request->boolean('remove_book');
         unset($data['remove_book']);
+
+        $data['discount_ends_at'] = $this->discountEndsAt($data);
 
         // Handle file uploads
         if ($request->hasFile('image')) {
@@ -1182,6 +1188,32 @@ class CoursesController extends Controller
 
         return redirect()->route('admin.courses.index')
             ->with('success', "Successfully updated status for {$updated} courses.");
+    }
+
+    /**
+     * The discount end date from the course form (typed in the site's timezone) as UTC, or null.
+     */
+    private function discountEndsAt(array $data): ?\Carbon\Carbon
+    {
+        if (empty($data['discount_ends_at']) || !empty($data['is_free'])) {
+            return null;
+        }
+
+        $price = (float) ($data['price'] ?? 0);
+        if ($price <= 0 || (float) ($data['original_price'] ?? 0) <= $price) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'discount_ends_at' => 'The discount end date needs a discount price lower than the original price. Clear the date if there is no discount.',
+            ]);
+        }
+
+        $endsAt = \Carbon\Carbon::parse($data['discount_ends_at'], \App\Models\LiveClass::wallTimezone())->utc();
+        if ($endsAt->isPast()) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'discount_ends_at' => 'The discount end date must be in the future.',
+            ]);
+        }
+
+        return $endsAt;
     }
 
     /**

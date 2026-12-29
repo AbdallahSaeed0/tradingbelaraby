@@ -35,6 +35,9 @@
             </a>
         </div>
 
+        {{-- Time left on the discount --}}
+        @include('partials.courses.discount-countdown', ['variant' => 'card'])
+
         {{-- Featured badge --}}
         @if ($course->is_featured)
             <span class="cc-badge cc-badge-featured">

@@ -11,6 +11,7 @@
         @if ($course->is_featured)
             <span class="home-courses-slider__badge home-courses-slider__badge--featured">{{ custom_trans('Featured', 'front') }}</span>
         @endif
+        @include('partials.courses.discount-countdown', ['variant' => 'card'])
         <div class="home-courses-slider__card-actions">
             <button type="button" class="home-courses-slider__icon-btn wishlist-btn" data-course-id="{{ $course->id }}" aria-label="{{ custom_trans('Wishlist', 'front') }}">
                 <i class="fas fa-heart {{ auth()->check() && auth()->user()->hasInWishlist($course) ? 'home-courses-slider__icon--active' : '' }}" aria-hidden="true"></i>

@@ -1,0 +1,95 @@
+/* Discount countdown: strip on course card images, panel on the course page.
+   Uses logical properties, so one file serves both Arabic and English. */
+.discount-countdown {
+    --dc-brand: #156481;
+    --dc-urgent: #c2410c;
+    --dc-accent: var(--dc-brand);
+    font-variant-numeric: tabular-nums;
+}
+.discount-countdown.is-urgent { --dc-accent: var(--dc-urgent); }
+.discount-countdown__label { display: flex; align-items: center; gap: .4rem; font-weight: 700; }
+.discount-countdown__units { display: flex; }
+.discount-countdown__unit { display: flex; align-items: center; justify-content: center; }
+.discount-countdown__unit[hidden] { display: none; }
+.discount-countdown__value { font-weight: 800; line-height: 1; }
+.discount-countdown__ended { display: none; font-weight: 700; }
+.discount-countdown.is-ended .discount-countdown__label,
+.discount-countdown.is-ended .discount-countdown__units { display: none; }
+.discount-countdown.is-ended .discount-countdown__ended { display: block; text-align: center; width: 100%; }
+
+/* ── Card: sits on the image, so cards with and without an offer keep the same height ── */
+.discount-countdown--card {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: .4rem .625rem;
+    background: rgba(10, 30, 45, .9);
+    border-top: 2px solid #f15a29;
+    color: #fff;
+    /* Clicks go through to the course link underneath */
+    pointer-events: none;
+    container-type: inline-size;
+}
+.discount-countdown--card .discount-countdown__label { font-size: .75rem; white-space: nowrap; }
+.discount-countdown--card .discount-countdown__label i { color: #ffb088; }
+.discount-countdown--card .discount-countdown__units { gap: .25rem; }
+.discount-countdown--card .discount-countdown__unit {
+    flex-direction: column;
+    gap: .15rem;
+    min-width: 2.1rem;
+    padding: .25rem .15rem .2rem;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, .14);
+}
+.discount-countdown--card.is-urgent .discount-countdown__unit { background: var(--dc-urgent); }
+.discount-countdown--card .discount-countdown__value { font-size: .875rem; }
+.discount-countdown--card .discount-countdown__name { font-size: .625rem; line-height: 1.1; }
+.discount-countdown--card .discount-countdown__ended { font-size: .8125rem; padding: .35rem 0; }
+
+/* Narrow cards (sliders, list view): tighter first, then the clock icon alone stands for the label */
+@container (max-width: 252px) {
+    .discount-countdown--card .discount-countdown__label { gap: .25rem; font-size: .6875rem; }
+    .discount-countdown--card .discount-countdown__units { gap: .1875rem; }
+    .discount-countdown--card .discount-countdown__unit { min-width: 1.85rem; }
+}
+@container (max-width: 228px) {
+    .discount-countdown--card .discount-countdown__label > span:not(.visually-hidden) { display: none; }
+}
+
+/* ── Course page: panel under the price ── */
+.discount-countdown--panel {
+    padding: .875rem;
+    border: 1px solid #ffd9c9;
+    border-radius: 14px;
+    background: #fff6f1;
+}
+.discount-countdown--panel .discount-countdown__label { margin-bottom: .75rem; font-size: .9375rem; color: #7c2d12; }
+.discount-countdown--panel .discount-countdown__label i { color: #f15a29; }
+.discount-countdown--panel .discount-countdown__percent {
+    margin-inline-start: auto;
+    padding: .2rem .6rem;
+    border-radius: 50px;
+    background: var(--dc-urgent);
+    color: #fff;
+    font-size: .8125rem;
+    white-space: nowrap;
+}
+.discount-countdown--panel .discount-countdown__units { gap: .5rem; }
+.discount-countdown--panel .discount-countdown__unit {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    gap: .35rem;
+    padding: .65rem .25rem .5rem;
+    border-radius: 10px;
+    background: var(--dc-accent);
+    color: #fff;
+}
+.discount-countdown--panel .discount-countdown__value { font-size: 1.5rem; }
+.discount-countdown--panel .discount-countdown__name { font-size: .75rem; line-height: 1.2; }
+.discount-countdown--panel .discount-countdown__ended { color: #7c2d12; }

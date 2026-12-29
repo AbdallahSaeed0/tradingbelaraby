@@ -3315,4 +3315,28 @@ return [
         'en' => 'Back to the session page',
         'ar' => 'الرجوع لصفحة الجلسة',
     ],
+    'Offer ends in' => [
+        'en' => 'Offer ends in',
+        'ar' => 'ينتهي العرض خلال',
+    ],
+    'Offer ended' => [
+        'en' => 'Offer ended',
+        'ar' => 'انتهى العرض',
+    ],
+    'Countdown days' => [
+        'en' => 'Days',
+        'ar' => 'يوم',
+    ],
+    'Countdown hours' => [
+        'en' => 'Hours',
+        'ar' => 'ساعة',
+    ],
+    'Countdown minutes' => [
+        'en' => 'Min',
+        'ar' => 'دقيقة',
+    ],
+    'Countdown seconds' => [
+        'en' => 'Sec',
+        'ar' => 'ثانية',
+    ],
 ];

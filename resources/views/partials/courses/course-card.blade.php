@@ -21,6 +21,8 @@
             <img src="{{ optimized_image_or($course->image, $course->image_url, 600) }}" alt="{{ $course->localized_name }}" class="w-100 img-h-200" loading="lazy" decoding="async">
         </a>
 
+        @include('partials.courses.discount-countdown', ['variant' => 'card'])
+
         <!-- Course Badge -->
         @if ($course->is_featured ?? false)
             <div class="position-absolute top-0 start-0 m-3">
