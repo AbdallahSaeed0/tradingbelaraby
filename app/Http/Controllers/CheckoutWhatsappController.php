@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Rules\InternationalPhone;
 use App\Services\VerificationSettingsService;
 use App\Services\WhatsAppService;
 use Illuminate\Http\JsonResponse;
@@ -15,6 +16,8 @@ use Illuminate\Support\Facades\Log;
 class CheckoutWhatsappController extends Controller
 {
     private const SESSION_PHONE = 'checkout_otp_phone';
+    private const SESSION_SENT_AT = 'checkout_otp_sent_at';
+    private const RESEND_SECONDS = 60;
 
     public function __construct(private WhatsAppService $whatsapp)
     {
@@ -41,11 +44,12 @@ class CheckoutWhatsappController extends Controller
             return $this->failure(self::message($result));
         }
 
-        session([self::SESSION_PHONE => $phone]);
+        session([self::SESSION_PHONE => $phone, self::SESSION_SENT_AT => now()->timestamp]);
 
         return response()->json([
             'success' => true,
             'verified' => false,
+            'wait' => self::RESEND_SECONDS,
             'message' => custom_trans('We sent a 6-digit code to your WhatsApp. It is valid for 10 minutes.', 'front'),
         ]);
     }
@@ -62,9 +66,29 @@ class CheckoutWhatsappController extends Controller
         return response()->json(['failed' => $failure !== null, 'message' => $failure ? self::message($failure) : null]);
     }
 
+    /**
+     * The code sent in this session that can still be used, if any.
+     *
+     * @return array{phone: string, wait: int}|null
+     */
+    public static function pendingCode(): ?array
+    {
+        $phone = session(self::SESSION_PHONE);
+        if (!$phone || !app(WhatsAppService::class)->hasActiveOtp($phone)) {
+            return null;
+        }
+
+        return [
+            'phone' => $phone,
+            'wait' => max(0, self::RESEND_SECONDS - (now()->timestamp - (int) session(self::SESSION_SENT_AT))),
+        ];
+    }
+
     public function verify(Request $request): JsonResponse
     {
         $phone = $this->validatedPhone($request);
+        // Accept Arabic digits and a code pasted with spaces
+        $request->merge(['code' => preg_replace('/\D/', '', WhatsAppService::latinDigits((string) $request->input('code')))]);
         $request->validate(['code' => ['required', 'digits:6']], [
             'code.required' => custom_trans('Please enter the 6-digit code.', 'front'),
             'code.digits' => custom_trans('Please enter the 6-digit code.', 'front'),
@@ -75,6 +99,7 @@ class CheckoutWhatsappController extends Controller
         }
 
         $request->user()->markWhatsappVerified($phone);
+        session()->forget([self::SESSION_PHONE, self::SESSION_SENT_AT]);
 
         return response()->json([
             'success' => true,
@@ -85,11 +110,12 @@ class CheckoutWhatsappController extends Controller
 
     private function validatedPhone(Request $request): string
     {
+        $request->merge(['phone' => WhatsAppService::latinDigits((string) $request->input('phone'))]);
+
         return $request->validate([
-            'phone' => ['required', 'string', 'max:20', 'regex:/^\+[1-9][0-9]{7,14}$/'],
+            'phone' => ['required', 'string', 'max:20', new InternationalPhone],
         ], [
             'phone.required' => custom_trans('Please enter your WhatsApp number.', 'front'),
-            'phone.regex' => custom_trans('Please enter a valid phone number for the selected country.', 'front'),
         ])['phone'];
     }
 

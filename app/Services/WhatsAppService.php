@@ -37,6 +37,15 @@ class WhatsAppService
 
     private ?string $lastMessageId = null;
 
+    /** Arabic and Persian digits as 0-9 */
+    public static function latinDigits(string $text): string
+    {
+        return strtr($text, array_combine(
+            ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩', '۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'],
+            [...range('0', '9'), ...range('0', '9')]
+        ));
+    }
+
     /**
      * International number, digits only (what the Cloud API expects). Local Egyptian and
      * Saudi mobile numbers saved without a country code get theirs.

@@ -116,4 +116,19 @@ class WhatsAppOtpTest extends TestCase
         Http::fake(['*' => Http::response(['error' => ['code' => 131026]], 400)]);
         $this->assertSame('invalid', (new WhatsAppService())->requestOtp(self::PHONE));
     }
+
+    public function test_phone_rule_checks_the_length_for_known_countries(): void
+    {
+        foreach (['+201001234567', '+966512345678', '+971501234567', '+14155552671'] as $ok) {
+            $this->assertTrue(\App\Rules\InternationalPhone::isValid($ok), $ok);
+        }
+        foreach (['+201515643513215', '+20100123456', '+96651234567', '01001234567', ''] as $bad) {
+            $this->assertFalse(\App\Rules\InternationalPhone::isValid($bad), $bad);
+        }
+    }
+
+    public function test_arabic_digits_are_read_as_numbers(): void
+    {
+        $this->assertSame('+20 1234567890', WhatsAppService::latinDigits('+۲۰ ١٢٣٤٥٦٧٨٩٠'));
+    }
 }

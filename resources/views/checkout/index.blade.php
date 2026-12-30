@@ -125,7 +125,7 @@
                                 </div>
                                 @include('partials.intl-phone-input', [
                                     'label' => custom_trans('WhatsApp number', 'front') . ' *',
-                                    'value' => old('phone', $user->phone),
+                                    'value' => old('phone', $pendingOtp['phone'] ?? $user->phone),
                                     'wrapperClass' => 'col-md-6 mb-3',
                                 ])
                                 @if ($whatsappOtp)
@@ -487,7 +487,7 @@
 
                                 @if ($whatsappOtp)
                                     <a href="#waOtp" id="waPayHint" class="d-block text-center small mb-3">
-                                        {{ custom_trans('Confirm your WhatsApp number with a code to open the payment button.', 'front') }}
+                                        {{ custom_trans('Confirm your WhatsApp number with a code before you pay.', 'front') }}
                                     </a>
                                 @endif
 

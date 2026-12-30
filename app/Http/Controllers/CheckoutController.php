@@ -64,8 +64,10 @@ class CheckoutController extends Controller
         $total = $subtotal - $discount;
         $paymentSettings = PaymentSettings::getSettings();
         $whatsappOtp = $total > 0 && app(VerificationSettingsService::class)->isCheckoutOtpOn();
+        // A code sent before a reload (e.g. a coupon) still works: show its box again
+        $pendingOtp = $whatsappOtp ? CheckoutWhatsappController::pendingCode() : null;
 
-        return view('checkout.index', compact('cartItems', 'subtotal', 'total', 'discount', 'coupon', 'user', 'paymentSettings', 'whatsappOtp'));
+        return view('checkout.index', compact('cartItems', 'subtotal', 'total', 'discount', 'coupon', 'user', 'paymentSettings', 'whatsappOtp', 'pendingOtp'));
     }
 
     /**
@@ -152,7 +154,7 @@ class CheckoutController extends Controller
             'first_name'            => 'required|string|max:255',
             'last_name'             => 'required|string|max:255',
             'email'                 => 'required|email',
-            'phone'                 => ['required', 'string', 'max:20', 'regex:/^\+[1-9][0-9]{7,14}$/'],
+            'phone'                 => ['required', 'string', 'max:20', new \App\Rules\InternationalPhone],
             'address'               => 'nullable|string',
             'city'                  => 'nullable|string|max:255',
             'state'                 => 'nullable|string|max:255',
@@ -162,7 +164,6 @@ class CheckoutController extends Controller
             'transaction_reference' => 'nullable|string|max:255',
         ], [
             'phone.required' => custom_trans('Please enter your WhatsApp number.', 'front'),
-            'phone.regex' => custom_trans('Please enter a valid phone number for the selected country.', 'front'),
         ]);
 
         $user = Auth::user();
@@ -209,10 +210,10 @@ class CheckoutController extends Controller
             return back()->withErrors(['payment_method' => 'This payment method is not available']);
         }
 
-        // The page locks the pay button until the number is confirmed; this is the real check
+        // The page leads to the code step first; this is the real check
         if ($total > 0 && app(VerificationSettingsService::class)->isCheckoutOtpOn() && !$user->hasVerifiedWhatsapp($request->phone)) {
             return back()->withInput()->withErrors([
-                'phone' => custom_trans('Confirm your WhatsApp number with a code to open the payment button.', 'front'),
+                'phone' => custom_trans('Confirm your WhatsApp number with a code before you pay.', 'front'),
             ]);
         }
 

@@ -62,7 +62,7 @@
                                 </label>
                             </div>
                             <p class="text-muted small mb-2">
-                                The pay button stays locked until the code is entered. A number already confirmed on the same account is not asked again.
+                                Payment does not start until the code is entered. A number already confirmed on the same account is not asked again.
                             </p>
                             <p class="text-muted small mb-2">
                                 Limits: 5 tries per code, 3 codes per hour for a number, 10 codes per day for an IP address.

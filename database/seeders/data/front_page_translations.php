@@ -3375,9 +3375,9 @@ return [
         'en' => 'No code yet? Make sure this number is on WhatsApp, or contact us on 201027254087.',
         'ar' => 'الكود لسه ما وصلش؟ تأكد إن الرقم عليه واتساب، أو كلمنا على 201027254087',
     ],
-    'Confirm your WhatsApp number with a code to open the payment button.' => [
-        'en' => 'Confirm your WhatsApp number with a code to open the payment button.',
-        'ar' => 'أكّد رقم الواتساب بالكود عشان زرار الدفع يتفتح.',
+    'Confirm your WhatsApp number with a code before you pay.' => [
+        'en' => 'Confirm your WhatsApp number with a code before you pay.',
+        'ar' => 'أكّد رقم الواتساب بكود قبل ما تكمّل الدفع.',
     ],
     'Send the code' => [
         'en' => 'Send the code',

@@ -139,7 +139,10 @@
 
                 input.addEventListener('input', function () {
                     userTouched = true;
-                    var cleaned = this.value.replace(/[^\d+]/g, '');
+                    // Arabic and Persian digits become 0-9; anything else is dropped
+                    var cleaned = this.value
+                        .replace(/[\u0660-\u0669\u06F0-\u06F9]/g, function (d) { return d.charCodeAt(0) & 15; })
+                        .replace(/[^\d+]/g, '');
                     if (cleaned !== this.value) this.value = cleaned;
                     clearError();
                     sync();

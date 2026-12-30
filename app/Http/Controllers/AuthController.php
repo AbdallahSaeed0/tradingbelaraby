@@ -147,7 +147,7 @@ class AuthController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'min:6'],
             'country' => ['nullable', 'string', 'max:255'],
-            'phone' => ['required', 'string', 'max:20', 'regex:/^\+[1-9][0-9]{7,14}$/'],
+            'phone' => ['required', 'string', 'max:20', new \App\Rules\InternationalPhone],
             'enroll' => ['nullable', 'integer'],
         ], [
             'name.required' => custom_trans('Please enter your name.', 'front'),
@@ -156,7 +156,6 @@ class AuthController extends Controller
             'email.email' => custom_trans('Please enter a valid email address.', 'front'),
             'email.unique' => custom_trans('This email is already registered. Please sign in or use a different email.', 'front'),
             'phone.required' => custom_trans('Please enter your WhatsApp number.', 'front'),
-            'phone.regex' => custom_trans('Please enter a valid phone number for the selected country.', 'front'),
             'phone.max' => 'Phone number must not exceed 20 characters.',
             'password.required' => custom_trans('Please enter a password.', 'front'),
             'password.min' => custom_trans('Password must be at least 6 characters.', 'front'),
