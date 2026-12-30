@@ -28,25 +28,32 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $casts = [
         'email_verified_at'   => 'datetime',
         'phone_verified_at'   => 'datetime',
+        'whatsapp_verified_at' => 'datetime',
         'last_visit_at'       => 'datetime',
         'date_of_birth'       => 'date',
         'password'            => 'hashed',
     ];
 
-    protected static function booted(): void
-    {
-        // A different number has to be verified again
-        static::updating(function (User $user) {
-            if ($user->isDirty('phone') && !$user->isDirty('phone_verified_at')
-                && WhatsAppService::normalizePhone($user->getOriginal('phone')) !== WhatsAppService::normalizePhone($user->phone)) {
-                $user->phone_verified_at = null;
-            }
-        });
-    }
-
     public function hasVerifiedPhone(): bool
     {
         return $this->phone_verified_at !== null;
+    }
+
+    /** This exact number was confirmed with a WhatsApp code on this account (at checkout). */
+    public function hasVerifiedWhatsapp(?string $phone): bool
+    {
+        $phone = WhatsAppService::normalizePhone($phone);
+
+        return $phone !== '' && $this->whatsapp_verified_phone === $phone;
+    }
+
+    public function markWhatsappVerified(string $phone): void
+    {
+        $this->forceFill([
+            'phone' => $phone,
+            'whatsapp_verified_phone' => WhatsAppService::normalizePhone($phone),
+            'whatsapp_verified_at' => now(),
+        ])->save();
     }
 
     public function markPhoneAsVerified(): bool

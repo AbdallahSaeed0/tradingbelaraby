@@ -8,7 +8,7 @@
         data-settings-back-label="{{ custom_trans('Settings', 'admin') }}">
         @include('admin.settings.partials.subpage-header', [
             'title' => custom_trans('User Verification Settings', 'admin'),
-            'subtitle' => custom_trans('Choose how new users verify their account after registration.', 'admin'),
+            'subtitle' => custom_trans('WhatsApp code before payment, and the WhatsApp API it uses.', 'admin'),
             'activeBreadcrumb' => custom_trans('Verification Settings', 'admin'),
         ])
 
@@ -32,7 +32,7 @@
 
         @include('admin.settings.partials.section-nav', [
             'sections' => [
-                ['id' => 'settings-section-method', 'label' => 'Method', 'icon' => 'fa-shield-alt'],
+                ['id' => 'settings-section-method', 'label' => 'Checkout', 'icon' => 'fa-shield-alt'],
                 ['id' => 'settings-section-whatsapp', 'label' => 'WhatsApp', 'icon' => 'fa-whatsapp'],
             ],
         ])
@@ -43,74 +43,33 @@
 
             <div class="row">
 
-                {{-- Verification Method --}}
+                {{-- WhatsApp code at checkout --}}
                 <div class="col-12 col-lg-5 mb-4">
-                    <div class="card h-100" id="settings-section-method" data-settings-section="Method">
+                    <div class="card h-100" id="settings-section-method" data-settings-section="Checkout">
                         <div class="card-header">
                             <h5 class="card-title mb-0">
                                 <i class="fas fa-shield-alt me-2 text-primary"></i>
-                                {{ custom_trans('Verification Method', 'admin') }}
+                                {{ custom_trans('WhatsApp code at checkout', 'admin') }}
                             </h5>
                         </div>
                         <div class="card-body">
-                            <p class="text-muted small mb-3">
-                                {{ custom_trans('Select which method new users must use to verify their account after registration.', 'admin') }}
+                            <input type="hidden" name="checkout_whatsapp_otp" value="0">
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" role="switch" id="checkout_whatsapp_otp"
+                                    name="checkout_whatsapp_otp" value="1" @checked($settings->checkout_whatsapp_otp)>
+                                <label class="form-check-label fw-bold" for="checkout_whatsapp_otp">
+                                    {{ custom_trans('Students confirm their WhatsApp number before paying', 'admin') }}
+                                </label>
+                            </div>
+                            <p class="text-muted small mb-2">
+                                The pay button stays locked until the code is entered. A number already confirmed on the same account is not asked again.
                             </p>
-
-                            <div class="verification-method-list mb-3">
-                                <div class="verification-method-option {{ $settings->method === 'whatsapp' ? 'is-selected is-selected--whatsapp' : '' }}">
-                                    <input class="form-check-input" type="radio" name="method" id="method_whatsapp"
-                                        value="whatsapp" {{ $settings->method === 'whatsapp' ? 'checked' : '' }}>
-                                    <label class="verification-method-label" for="method_whatsapp">
-                                        <span class="verification-method-icon verification-method-icon--whatsapp" aria-hidden="true">
-                                            <i class="fab fa-whatsapp"></i>
-                                        </span>
-                                        <span class="verification-method-content">
-                                            <strong class="verification-method-title">WhatsApp OTP</strong>
-                                            <span class="verification-method-desc">
-                                                Send a 6-digit code to the user's WhatsApp number. Phone number is required at registration.
-                                            </span>
-                                        </span>
-                                    </label>
-                                </div>
-
-                                <div class="verification-method-option {{ $settings->method === 'email' ? 'is-selected is-selected--email' : '' }}">
-                                    <input class="form-check-input" type="radio" name="method" id="method_email"
-                                        value="email" {{ $settings->method === 'email' ? 'checked' : '' }}>
-                                    <label class="verification-method-label" for="method_email">
-                                        <span class="verification-method-icon verification-method-icon--email" aria-hidden="true">
-                                            <i class="fas fa-envelope"></i>
-                                        </span>
-                                        <span class="verification-method-content">
-                                            <strong class="verification-method-title">Email Link</strong>
-                                            <span class="verification-method-desc">
-                                                Send a verification link to the user's email. Phone number is still required on the website, but no code is sent.
-                                            </span>
-                                        </span>
-                                    </label>
-                                </div>
-
-                                <div class="verification-method-option {{ $settings->method === 'both' ? 'is-selected is-selected--both' : '' }}">
-                                    <input class="form-check-input" type="radio" name="method" id="method_both"
-                                        value="both" {{ $settings->method === 'both' ? 'checked' : '' }}>
-                                    <label class="verification-method-label" for="method_both">
-                                        <span class="verification-method-icon verification-method-icon--both" aria-hidden="true">
-                                            <i class="fas fa-layer-group"></i>
-                                        </span>
-                                        <span class="verification-method-content">
-                                            <strong class="verification-method-title">Both (WhatsApp + Email)</strong>
-                                            <span class="verification-method-desc">
-                                                Send both a WhatsApp OTP and an email link. The user is verified as soon as they complete <em>either one</em>. Phone number is required.
-                                            </span>
-                                        </span>
-                                    </label>
-                                </div>
-                            </div>
-
-                            <div id="whatsapp-note" class="alert alert-info small py-2 {{ $settings->method === 'email' ? 'd-none' : '' }}">
-                                <i class="fab fa-whatsapp me-1"></i>
-                                Fill in the <strong>WhatsApp API</strong> section on the right before enabling WhatsApp OTP.
-                            </div>
+                            <p class="text-muted small mb-2">
+                                Limits: 5 tries per code, 3 codes per hour for a number, 10 codes per day for an IP address.
+                            </p>
+                            <p class="text-muted small mb-0">
+                                Sign-up never sends a WhatsApp code. New accounts are verified by the email link.
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -125,7 +84,7 @@
                         </div>
                         <div class="card-body">
                             <p class="text-muted small mb-3">
-                                Required when the method includes <strong>WhatsApp OTP</strong>.
+                                Required for the code at checkout.
                                 Values here override the <code>.env</code> file.
                                 Leave blank to keep using what's in <code>.env</code>.
                             </p>
@@ -167,7 +126,7 @@
                                     <input type="text" class="form-control" id="whatsapp_otp_template"
                                         name="whatsapp_otp_template"
                                         value="{{ old('whatsapp_otp_template', $settings->whatsapp_otp_template) }}"
-                                        placeholder="otp_verification">
+                                        placeholder="tba_verify_code">
                                     <div class="form-text">The approved Authentication template name in WhatsApp Manager.</div>
                                 </div>
                                 <div class="col-md-6 mb-3">
@@ -177,7 +136,7 @@
                                     <input type="text" class="form-control" id="whatsapp_api_version"
                                         name="whatsapp_api_version"
                                         value="{{ old('whatsapp_api_version', $settings->whatsapp_api_version) }}"
-                                        placeholder="v21.0">
+                                        placeholder="v26.0">
                                 </div>
                             </div>
 
@@ -207,27 +166,3 @@
         </form>
     </div>
 @endsection
-
-@push('scripts')
-<script>
-    // Highlight selected verification method card
-    document.querySelectorAll('input[name="method"]').forEach(function (radio) {
-        radio.addEventListener('change', function () {
-            document.querySelectorAll('.verification-method-option').forEach(function (card) {
-                card.classList.remove('is-selected', 'is-selected--whatsapp', 'is-selected--email', 'is-selected--both');
-            });
-            const card = this.closest('.verification-method-option');
-            card.classList.add('is-selected');
-            if (this.value === 'whatsapp') {
-                card.classList.add('is-selected--whatsapp');
-            } else if (this.value === 'email') {
-                card.classList.add('is-selected--email');
-            } else {
-                card.classList.add('is-selected--both');
-            }
-            const note = document.getElementById('whatsapp-note');
-            note.classList.toggle('d-none', this.value === 'email');
-        });
-    });
-</script>
-@endpush

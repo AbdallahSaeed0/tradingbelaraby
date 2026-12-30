@@ -3343,10 +3343,6 @@ return [
         'en' => 'Please enter your WhatsApp number.',
         'ar' => 'من فضلك اكتب رقم الواتساب.',
     ],
-    'Your WhatsApp number' => [
-        'en' => 'Your WhatsApp number',
-        'ar' => 'رقم الواتساب الخاص بك',
-    ],
     'Please enter the 6-digit code.' => [
         'en' => 'Please enter the 6-digit code.',
         'ar' => 'من فضلك اكتب الكود المكون من 6 أرقام.',
@@ -3359,40 +3355,44 @@ return [
         'en' => 'Your WhatsApp number has been verified.',
         'ar' => 'تم تأكيد رقم الواتساب بنجاح.',
     ],
-    'A new verification code has been sent to your WhatsApp.' => [
-        'en' => 'A new verification code has been sent to your WhatsApp.',
-        'ar' => 'تم إرسال كود تحقق جديد إلى الواتساب.',
+    'We sent a 6-digit code to your WhatsApp. It is valid for 10 minutes.' => [
+        'en' => 'We sent a 6-digit code to your WhatsApp. It is valid for 10 minutes.',
+        'ar' => 'بعتنالك كود من 6 أرقام على الواتساب، صالح لمدة 10 دقايق.',
     ],
-    'Too many codes were requested. Use the last code you received or try again in an hour.' => [
-        'en' => 'Too many codes were requested. Use the last code you received or try again in an hour.',
-        'ar' => 'تم طلب أكواد كثيرة. استخدم آخر كود وصلك أو حاول مرة أخرى بعد ساعة.',
+    'This number is not on WhatsApp. Enter another number or contact us on 201027254087.' => [
+        'en' => 'This number is not on WhatsApp. Enter another number or contact us on 201027254087.',
+        'ar' => 'الرقم ده مش عليه واتساب، اكتب رقم تاني أو كلمنا على 201027254087',
     ],
-    'We could not send a code to this number. Check that it is correct and has WhatsApp.' => [
-        'en' => 'We could not send a code to this number. Check that it is correct and has WhatsApp.',
-        'ar' => 'لم نتمكن من إرسال الكود إلى هذا الرقم. تأكد أنه صحيح وعليه واتساب.',
+    'Too many codes were requested. Use the last code you received, try again later, or contact us on 201027254087.' => [
+        'en' => 'Too many codes were requested. Use the last code you received, try again later, or contact us on 201027254087.',
+        'ar' => 'تم طلب أكواد كثيرة. استخدم آخر كود وصلك، أو حاول لاحقًا، أو كلمنا على 201027254087',
     ],
-    'We could not send the code right now. Please try again in a few minutes.' => [
-        'en' => 'We could not send the code right now. Please try again in a few minutes.',
-        'ar' => 'لم نتمكن من إرسال الكود الآن. حاول مرة أخرى بعد دقائق.',
+    'We could not send the code right now. Try again in a few minutes or contact us on 201027254087.' => [
+        'en' => 'We could not send the code right now. Try again in a few minutes or contact us on 201027254087.',
+        'ar' => 'لم نتمكن من إرسال الكود الآن. حاول بعد دقائق أو كلمنا على 201027254087',
     ],
-    'Confirm your WhatsApp number to complete your payment.' => [
-        'en' => 'Confirm your WhatsApp number to complete your payment.',
-        'ar' => 'أكّد رقم الواتساب لإتمام الدفع.',
+    'No code yet? Make sure this number is on WhatsApp, or contact us on 201027254087.' => [
+        'en' => 'No code yet? Make sure this number is on WhatsApp, or contact us on 201027254087.',
+        'ar' => 'الكود لسه ما وصلش؟ تأكد إن الرقم عليه واتساب، أو كلمنا على 201027254087',
     ],
-    'The code is valid for 10 minutes.' => [
-        'en' => 'The code is valid for 10 minutes.',
-        'ar' => 'الكود صالح لمدة 10 دقائق.',
+    'Confirm your WhatsApp number with a code to open the payment button.' => [
+        'en' => 'Confirm your WhatsApp number with a code to open the payment button.',
+        'ar' => 'أكّد رقم الواتساب بالكود عشان زرار الدفع يتفتح.',
     ],
-    'Wrong number? Change it' => [
-        'en' => 'Wrong number? Change it',
-        'ar' => 'الرقم غير صحيح؟ غيّره',
+    'Send the code' => [
+        'en' => 'Send the code',
+        'ar' => 'أرسل الكود',
     ],
-    'Save and send the code' => [
-        'en' => 'Save and send the code',
-        'ar' => 'حفظ وإرسال الكود',
+    'Send a new code' => [
+        'en' => 'Send a new code',
+        'ar' => 'أرسل كود جديد',
     ],
-    'Verify by email instead' => [
-        'en' => 'Verify by email instead',
-        'ar' => 'التحقق عبر البريد الإلكتروني بدلًا من ذلك',
+    'Confirm' => [
+        'en' => 'Confirm',
+        'ar' => 'تأكيد',
+    ],
+    'Your cart is empty' => [
+        'en' => 'Your cart is empty',
+        'ar' => 'سلة التسوق فارغة',
     ],
 ];

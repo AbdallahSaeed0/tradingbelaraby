@@ -82,6 +82,35 @@ class WhatsAppOtpTest extends TestCase
         $this->assertSame('sent', $service->requestOtp(self::PHONE));
     }
 
+    public function test_ten_codes_per_day_from_one_ip(): void
+    {
+        Http::fake(['*' => Http::response([])]);
+        $service = new WhatsAppService();
+
+        for ($i = 0; $i < 10; $i++) {
+            $this->assertSame('sent', $service->requestOtp('+20100123450' . $i));
+        }
+        $this->travel(2)->hours();
+        $this->assertSame('limited', $service->requestOtp('+201001234599'));
+        $this->travel(23)->hours();
+        $this->assertSame('sent', $service->requestOtp('+201001234599'));
+    }
+
+    public function test_webhook_failure_marks_the_number_as_not_on_whatsapp(): void
+    {
+        Http::fake(['*' => Http::response(['messages' => [['id' => 'wamid.1']]])]);
+        $service = new WhatsAppService();
+        $service->requestOtp(self::PHONE);
+        $this->assertNull($service->deliveryFailure(self::PHONE));
+
+        $this->postJson('/api/whatsapp/webhook', ['entry' => [['changes' => [['value' => ['statuses' => [
+            ['id' => 'wamid.other', 'status' => 'failed', 'errors' => [['code' => 131026]]],
+            ['id' => 'wamid.1', 'status' => 'failed', 'errors' => [['code' => 131026, 'title' => 'Message undeliverable']]],
+        ]]]]]]])->assertOk();
+
+        $this->assertSame('invalid', $service->deliveryFailure(self::PHONE));
+    }
+
     public function test_undeliverable_number_is_reported_as_invalid(): void
     {
         Http::fake(['*' => Http::response(['error' => ['code' => 131026]], 400)]);

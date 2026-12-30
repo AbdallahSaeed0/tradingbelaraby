@@ -16,6 +16,11 @@ class VerificationSettings extends Model
         'whatsapp_phone_number_id',
         'whatsapp_otp_template',
         'whatsapp_api_version',
+        'checkout_whatsapp_otp',
+    ];
+
+    protected $casts = [
+        'checkout_whatsapp_otp' => 'boolean',
     ];
 
     /**
@@ -24,11 +29,11 @@ class VerificationSettings extends Model
     public static function getSettings(): self
     {
         return static::firstOrCreate([], [
-            'method'                   => self::METHOD_WHATSAPP,
+            'method'                   => self::METHOD_EMAIL,
             'whatsapp_token'           => null,
             'whatsapp_phone_number_id' => null,
-            'whatsapp_otp_template'    => 'otp_verification',
-            'whatsapp_api_version'     => 'v21.0',
+            'whatsapp_otp_template'    => 'tba_verify_code',
+            'whatsapp_api_version'     => 'v26.0',
         ]);
     }
 

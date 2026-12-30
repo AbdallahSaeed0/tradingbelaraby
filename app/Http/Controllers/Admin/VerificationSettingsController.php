@@ -19,7 +19,7 @@ class VerificationSettingsController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $request->validate([
-            'method'                   => ['required', 'in:whatsapp,email,both'],
+            'checkout_whatsapp_otp'    => ['required', 'boolean'],
             'whatsapp_token'           => ['nullable', 'string', 'max:2048'],
             'whatsapp_phone_number_id' => ['nullable', 'string', 'max:100'],
             'whatsapp_otp_template'    => ['nullable', 'string', 'max:100'],
@@ -27,8 +27,6 @@ class VerificationSettingsController extends Controller
         ]);
 
         $settings = VerificationSettings::getSettings();
-
-        $settings->method = $request->input('method');
 
         if ($request->filled('whatsapp_token')) {
             $settings->whatsapp_token = trim($request->input('whatsapp_token'));
@@ -43,7 +41,17 @@ class VerificationSettingsController extends Controller
             $settings->whatsapp_api_version = trim($request->input('whatsapp_api_version'));
         }
 
+        $token = $settings->whatsapp_token ?: config('services.meta_whatsapp.token');
+        $phoneNumberId = $settings->whatsapp_phone_number_id ?: config('services.meta_whatsapp.phone_number_id');
+        $canSend = $token && $phoneNumberId;
+        $settings->checkout_whatsapp_otp = $request->boolean('checkout_whatsapp_otp') && $canSend;
+
         $settings->save();
+
+        if ($request->boolean('checkout_whatsapp_otp') && !$canSend) {
+            return redirect()->route('admin.settings.verification.index')
+                ->withErrors(['checkout_whatsapp_otp' => 'Saved, but the checkout code stays off until the access token and Phone Number ID are filled in.']);
+        }
 
         return redirect()->route('admin.settings.verification.index')
             ->with('success', __('Verification settings saved successfully.'));

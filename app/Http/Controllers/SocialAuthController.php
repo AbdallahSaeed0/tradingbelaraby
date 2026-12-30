@@ -217,16 +217,7 @@ class SocialAuthController extends Controller
             $user->update($updates);
         }
 
-        $next = $this->redirectAfterSocialLogin();
-
-        // New number: confirm it with a WhatsApp code, then continue
-        if ($needsPhone && app(\App\Services\VerificationSettingsService::class)->isWhatsappReady() && !$user->hasVerifiedPhone()) {
-            redirect()->setIntendedUrl($next->getTargetUrl());
-
-            return redirect()->route('whatsapp.verify');
-        }
-
-        return $next->with('success', custom_trans('Your profile has been updated.', 'front'));
+        return $this->redirectAfterSocialLogin()->with('success', custom_trans('Your profile has been updated.', 'front'));
     }
 
     private function needsCompleteProfile(User $user): bool

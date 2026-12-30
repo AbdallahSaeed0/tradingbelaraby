@@ -17,29 +17,34 @@ class VerificationSettingsService
         return $this->settings ??= VerificationSettings::getSettings();
     }
 
+    /**
+     * Accounts are verified by email only. WhatsApp codes cost money per message, so they are
+     * used in one place: the checkout page (see isCheckoutOtpOn).
+     */
     public function getMethod(): string
     {
-        return $this->settings()->method;
+        return VerificationSettings::METHOD_EMAIL;
     }
 
     public function isEmailEnabled(): bool
     {
-        return $this->settings()->isEmailEnabled();
+        return true;
     }
 
     public function isWhatsappEnabled(): bool
     {
-        return $this->settings()->isWhatsappEnabled();
+        return false;
     }
 
     /**
-     * WhatsApp verification is switched on AND can actually send codes.
+     * Students must confirm their WhatsApp number by code before paying: switched on in the
+     * admin and set up well enough to send codes.
      */
-    public function isWhatsappReady(): bool
+    public function isCheckoutOtpOn(): bool
     {
         $config = $this->getWhatsappConfig();
 
-        return $this->isWhatsappEnabled() && $config['token'] && $config['phone_number_id'];
+        return $this->settings()->checkout_whatsapp_otp && $config['token'] && $config['phone_number_id'];
     }
 
     /**
@@ -51,28 +56,13 @@ class VerificationSettingsService
         return [
             'token'           => $s->whatsapp_token           ?: config('services.meta_whatsapp.token'),
             'phone_number_id' => $s->whatsapp_phone_number_id ?: config('services.meta_whatsapp.phone_number_id'),
-            'otp_template'    => $s->whatsapp_otp_template    ?: config('services.meta_whatsapp.otp_template', 'otp_verification'),
-            'api_version'     => $s->whatsapp_api_version      ?: config('services.meta_whatsapp.api_version', 'v21.0'),
+            'otp_template'    => $s->whatsapp_otp_template    ?: config('services.meta_whatsapp.otp_template', 'tba_verify_code'),
+            'api_version'     => $s->whatsapp_api_version      ?: config('services.meta_whatsapp.api_version', 'v26.0'),
         ];
     }
 
-    /**
-     * Whether a user is considered "verified" given their current state.
-     * For 'both' mode a user is verified if EITHER phone OR email is verified.
-     */
     public function isUserVerified(\App\Models\User $user): bool
     {
-        $method = $this->getMethod();
-
-        if ($method === VerificationSettings::METHOD_WHATSAPP) {
-            return $user->phone_verified_at !== null;
-        }
-
-        if ($method === VerificationSettings::METHOD_EMAIL) {
-            return $user->email_verified_at !== null;
-        }
-
-        // 'both' — either one is sufficient
-        return $user->phone_verified_at !== null || $user->email_verified_at !== null;
+        return $user->email_verified_at !== null;
     }
 }

@@ -13,25 +13,29 @@ use Illuminate\Support\Facades\Log;
  * Required .env:
  *   META_WHATSAPP_TOKEN         – permanent system-user access token
  *   META_WHATSAPP_PHONE_NUMBER_ID – your WhatsApp Business phone number ID
- *   META_WHATSAPP_OTP_TEMPLATE  – approved template name (default: otp_verification)
- *   META_WHATSAPP_API_VERSION   – Graph API version (default: v21.0)
+ *   META_WHATSAPP_OTP_TEMPLATE  – approved template name (default: tba_verify_code)
+ *   META_WHATSAPP_API_VERSION   – Graph API version (default: v26.0)
  */
 class WhatsAppService
 {
     /** Results of requestOtp() */
     public const OTP_SENT        = 'sent';
-    public const OTP_LIMITED     = 'limited';     // too many codes for this number / IP in the last hour
+    public const OTP_LIMITED     = 'limited';     // too many codes for this number (hour) or IP (day)
     public const OTP_INVALID     = 'invalid';     // WhatsApp cannot deliver to this number
     public const OTP_UNAVAILABLE = 'unavailable'; // not configured, bad token, template problem, Meta down
 
     private const OTP_CACHE_PREFIX     = 'whatsapp_otp:';
+    private const OTP_MESSAGE_PREFIX   = 'whatsapp_otp_msg:';
+    private const OTP_FAILURE_PREFIX   = 'whatsapp_otp_failed:';
     private const OTP_EXPIRY_MINUTES   = 10;
     private const OTP_MAX_ATTEMPTS     = 5;
     private const OTP_PER_PHONE_HOURLY = 3;
-    private const OTP_PER_IP_HOURLY    = 20; // high enough for students sharing one mobile-network IP
+    private const OTP_PER_IP_DAILY     = 10;
 
     /** Meta error codes that are about the recipient's number, not about our account */
     private const RECIPIENT_ERROR_CODES = [131021, 131026, 131030];
+
+    private ?string $lastMessageId = null;
 
     /**
      * International number, digits only (what the Cloud API expects). Local Egyptian and
@@ -54,8 +58,13 @@ class WhatsAppService
         return $digits;
     }
 
+    /** Code for account verification (mobile app API). Off: codes are only sent at checkout. */
     public function sendOtp(string $phone, string $language = 'en'): bool
     {
+        if (!app(VerificationSettingsService::class)->isWhatsappEnabled()) {
+            return false;
+        }
+
         return $this->requestOtp($phone) === self::OTP_SENT;
     }
 
@@ -73,14 +82,14 @@ class WhatsAppService
         }
 
         $limits = [
-            'whatsapp_otp_count:phone:' . $phone => self::OTP_PER_PHONE_HOURLY,
-            'whatsapp_otp_count:ip:' . sha1((string) request()->ip()) => self::OTP_PER_IP_HOURLY,
+            'whatsapp_otp_count:phone:' . $phone => [self::OTP_PER_PHONE_HOURLY, now()->addHour()],
+            'whatsapp_otp_count:ip:' . sha1((string) request()->ip()) => [self::OTP_PER_IP_DAILY, now()->addDay()],
         ];
 
         // Count first, so parallel requests cannot slip past the limit
         $counted = [];
-        foreach ($limits as $key => $max) {
-            Cache::add($key, 0, now()->addHour());
+        foreach ($limits as $key => [$max, $resetAt]) {
+            Cache::add($key, 0, $resetAt);
             $counted[] = $key;
             if (Cache::increment($key) > $max) {
                 $this->uncount($counted);
@@ -102,6 +111,12 @@ class WhatsAppService
             'attempts'   => 0,
             'expires_at' => $expiresAt->timestamp,
         ], $expiresAt);
+
+        // Lets the webhook tell us when WhatsApp could not deliver this message
+        Cache::forget(self::OTP_FAILURE_PREFIX . $phone);
+        if ($this->lastMessageId) {
+            Cache::put(self::OTP_MESSAGE_PREFIX . $this->lastMessageId, $phone, now()->addDay());
+        }
 
         return self::OTP_SENT;
     }
@@ -142,6 +157,35 @@ class WhatsAppService
     public function hasActiveOtp(string $phone): bool
     {
         return is_array(Cache::get(self::OTP_CACHE_PREFIX . self::normalizePhone($phone)));
+    }
+
+    /**
+     * A "failed" status from Meta's webhook. Ignored unless the message is one of our codes.
+     */
+    public function recordDeliveryFailure(string $messageId, ?int $errorCode, ?string $errorTitle = null): void
+    {
+        $phone = Cache::get(self::OTP_MESSAGE_PREFIX . $messageId);
+        if (!$phone) {
+            return;
+        }
+
+        Log::error('WhatsApp OTP not delivered', [
+            'phone' => substr($phone, 0, -4) . '****',
+            'code' => $errorCode,
+            'title' => $errorTitle,
+        ]);
+
+        Cache::put(
+            self::OTP_FAILURE_PREFIX . $phone,
+            in_array($errorCode, self::RECIPIENT_ERROR_CODES, true) ? self::OTP_INVALID : self::OTP_UNAVAILABLE,
+            now()->addMinutes(self::OTP_EXPIRY_MINUTES)
+        );
+    }
+
+    /** Why the last code did not reach this number (OTP_INVALID / OTP_UNAVAILABLE), or null */
+    public function deliveryFailure(string $phone): ?string
+    {
+        return Cache::get(self::OTP_FAILURE_PREFIX . self::normalizePhone($phone));
     }
 
     private function hashOtp(string $phone, string $otp): string
@@ -254,6 +298,7 @@ class WhatsAppService
                 ->post("https://graph.facebook.com/{$apiVersion}/{$phoneNumberId}/messages", $payload);
 
             if ($response->successful()) {
+                $this->lastMessageId = $response->json('messages.0.id');
                 Log::info('WhatsApp OTP sent', ['phone' => substr($phone, 0, -4) . '****']);
                 return self::OTP_SENT;
             }

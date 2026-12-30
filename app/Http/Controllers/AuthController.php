@@ -13,7 +13,6 @@ use App\Models\User;
 use App\Services\EnrollmentFlowService;
 use App\Services\SocialLoginSettingsService;
 use App\Services\VerificationSettingsService;
-use App\Services\WhatsAppService;
 
 class AuthController extends Controller
 {
@@ -133,9 +132,10 @@ class AuthController extends Controller
     /**
      * Handle registration request (full page form or the quick sign-up modal via JSON).
      *
-     * Name, email, WhatsApp number and password are required. Country is detected from the
-     * visitor's IP when not sent. The account is usable right away: verification (WhatsApp
-     * code and/or email link, per admin settings) is needed to open courses and to pay. If the visitor came from a course's "Enroll" button, the enrollment
+     * Name, email, WhatsApp number and password are required (the number is only confirmed
+     * by code at checkout). Country is detected from the IP when not sent. The account is usable right
+     * away: the verification email goes out in the background and is only required for
+     * certificates. If the visitor came from a course's "Enroll" button, the enrollment
      * is completed here too.
      */
     public function register(Request $request)
@@ -208,20 +208,6 @@ class AuthController extends Controller
             }
         }
 
-        // WhatsApp verification comes first: send the code and ask for it now, then continue to
-        // the page chosen above. When it could not be sent, sign-up carries on without it.
-        if (app(VerificationSettingsService::class)->isWhatsappReady()) {
-            $sent = app(WhatsAppService::class)->requestOtp($user->phone);
-            if ($sent !== WhatsAppService::OTP_UNAVAILABLE) {
-                if ($redirect !== route('verification.notice')) {
-                    redirect()->setIntendedUrl($redirect);
-                }
-                session()->forget('success');
-                session()->flash('whatsapp_otp_result', $sent);
-                $redirect = route('whatsapp.verify');
-            }
-        }
-
         if ($request->expectsJson()) {
             return response()->json(['success' => true, 'redirect' => $redirect]);
         }
@@ -284,115 +270,5 @@ class AuthController extends Controller
                 throw ValidationException::withMessages(['email' => 'Please use a valid email address.']);
             }
         }
-    }
-
-    /**
-     * Show the WhatsApp OTP verification page. Sends a code when the student has none yet.
-     */
-    public function showWhatsappVerify(Request $request)
-    {
-        $user = Auth::user();
-        if ($user->hasVerifiedPhone()) {
-            return redirect()->intended(route('home'));
-        }
-
-        $verification = app(VerificationSettingsService::class);
-        if (!$verification->isWhatsappReady() && $verification->isEmailEnabled()) {
-            return redirect()->route('verification.notice');
-        }
-
-        $whatsapp = app(WhatsAppService::class);
-        $codeSent = $user->phone && $whatsapp->hasActiveOtp($user->phone);
-        $result = session('whatsapp_otp_result');
-
-        if (!$codeSent && !$result && $user->phone) {
-            $result = $whatsapp->requestOtp($user->phone);
-            $codeSent = $result === WhatsAppService::OTP_SENT;
-        }
-
-        return view('auth.verify-whatsapp', [
-            'user' => $user,
-            'codeSent' => $codeSent,
-            'otpError' => $this->otpErrorMessage($result),
-            'emailEnabled' => $verification->isEmailEnabled() && !$user->hasVerifiedEmail(),
-            'defaultCountry' => $user->country ?: app(\App\Services\VisitorCountryService::class)->detect($request),
-        ]);
-    }
-
-    /**
-     * Handle WhatsApp OTP verification form submission.
-     */
-    public function verifyWhatsappOtp(Request $request)
-    {
-        $request->validate([
-            'otp' => ['required', 'digits:6'],
-        ], [
-            'otp.*' => custom_trans('Please enter the 6-digit code.', 'front'),
-        ]);
-
-        $user = Auth::user();
-
-        if ($user->hasVerifiedPhone()) {
-            return redirect()->intended(route('home'));
-        }
-
-        if (!$user->phone || !app(WhatsAppService::class)->verifyOtp($user->phone, $request->otp)) {
-            // Keep the page from sending another code by itself after a wrong one
-            return redirect()->route('whatsapp.verify')
-                ->with('whatsapp_otp_result', 'wrong')
-                ->withErrors(['otp' => custom_trans('The code is wrong or has expired. After 5 wrong tries you need a new code.', 'front')]);
-        }
-
-        $user->markPhoneAsVerified();
-
-        return redirect()->intended(route('home'))
-            ->with('success', custom_trans('Your WhatsApp number has been verified.', 'front'));
-    }
-
-    /**
-     * Resend WhatsApp OTP for the currently authenticated user.
-     */
-    public function resendWhatsappOtp(Request $request)
-    {
-        $user = Auth::user();
-
-        if ($user->hasVerifiedPhone()) {
-            return redirect()->intended(route('home'));
-        }
-
-        $result = app(WhatsAppService::class)->requestOtp((string) $user->phone);
-        $redirect = redirect()->route('whatsapp.verify')->with('whatsapp_otp_result', $result);
-
-        return $result === WhatsAppService::OTP_SENT
-            ? $redirect->with('success', custom_trans('A new verification code has been sent to your WhatsApp.', 'front'))
-            : $redirect;
-    }
-
-    /**
-     * Correct a mistyped number from the verification page, then send the code to it.
-     */
-    public function changeWhatsappNumber(Request $request)
-    {
-        $data = $request->validate([
-            'phone' => ['required', 'string', 'max:20', 'regex:/^\+[1-9][0-9]{7,14}$/'],
-        ], [
-            'phone.required' => custom_trans('Please enter your WhatsApp number.', 'front'),
-            'phone.regex' => custom_trans('Please enter a valid phone number for the selected country.', 'front'),
-        ]);
-
-        // The page sends the code to the new number when it opens
-        Auth::user()->update(['phone' => $data['phone']]);
-
-        return redirect()->route('whatsapp.verify');
-    }
-
-    private function otpErrorMessage(?string $result): ?string
-    {
-        return match ($result) {
-            WhatsAppService::OTP_LIMITED => custom_trans('Too many codes were requested. Use the last code you received or try again in an hour.', 'front'),
-            WhatsAppService::OTP_INVALID => custom_trans('We could not send a code to this number. Check that it is correct and has WhatsApp.', 'front'),
-            WhatsAppService::OTP_UNAVAILABLE => custom_trans('We could not send the code right now. Please try again in a few minutes.', 'front'),
-            default => null,
-        };
     }
 }

@@ -14,7 +14,6 @@ use App\Notifications\CourseEnrollmentNotification;
 use App\Services\Payment\TabbyService;
 use App\Services\Payment\CyberSourceService;
 use App\Services\VerificationSettingsService;
-use App\Services\WhatsAppService;
 use App\Support\CheckoutPricing;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -62,15 +61,11 @@ class CheckoutController extends Controller
             }
         }
 
-        // Back from the WhatsApp code page: refill what was typed before it
-        if ($typed = session()->pull('checkout_input')) {
-            session()->now('_old_input', $typed);
-        }
-
         $total = $subtotal - $discount;
         $paymentSettings = PaymentSettings::getSettings();
+        $whatsappOtp = $total > 0 && app(VerificationSettingsService::class)->isCheckoutOtpOn();
 
-        return view('checkout.index', compact('cartItems', 'subtotal', 'total', 'discount', 'coupon', 'user', 'paymentSettings'));
+        return view('checkout.index', compact('cartItems', 'subtotal', 'total', 'discount', 'coupon', 'user', 'paymentSettings', 'whatsappOtp'));
     }
 
     /**
@@ -149,43 +144,6 @@ class CheckoutController extends Controller
     }
 
     /**
-     * Save the number typed at checkout on the account and, when WhatsApp verification is on,
-     * send the student to confirm it before any order is created. Null = go on with the order.
-     */
-    private function requireVerifiedWhatsapp(Request $request, \App\Models\User $user)
-    {
-        $user->update(['phone' => $request->phone]);
-
-        if ($user->hasVerifiedPhone() || !app(VerificationSettingsService::class)->isWhatsappReady()) {
-            return null;
-        }
-
-        $whatsapp = app(WhatsAppService::class);
-        $result = $whatsapp->hasActiveOtp($user->phone)
-            ? WhatsAppService::OTP_SENT
-            : $whatsapp->requestOtp($user->phone);
-
-        // A problem on our side or Meta's must not stop sales
-        if ($result === WhatsAppService::OTP_UNAVAILABLE) {
-            Log::warning('Checkout continued without WhatsApp verification: code could not be sent', ['user_id' => $user->id]);
-            return null;
-        }
-
-        if ($result === WhatsAppService::OTP_INVALID) {
-            return back()->withInput()->withErrors([
-                'phone' => custom_trans('We could not send a code to this number. Check that it is correct and has WhatsApp.', 'front'),
-            ]);
-        }
-
-        session(['checkout_input' => $request->except('_token')]);
-        redirect()->setIntendedUrl(route('checkout.index'));
-
-        return redirect()->route('whatsapp.verify')
-            ->with('whatsapp_otp_result', $result)
-            ->with('info', custom_trans('Confirm your WhatsApp number to complete your payment.', 'front'));
-    }
-
-    /**
      * Process the checkout
      */
     public function process(Request $request, TabbyService $tabbyService)
@@ -251,9 +209,14 @@ class CheckoutController extends Controller
             return back()->withErrors(['payment_method' => 'This payment method is not available']);
         }
 
-        if ($verify = $this->requireVerifiedWhatsapp($request, $user)) {
-            return $verify;
+        // The page locks the pay button until the number is confirmed; this is the real check
+        if ($total > 0 && app(VerificationSettingsService::class)->isCheckoutOtpOn() && !$user->hasVerifiedWhatsapp($request->phone)) {
+            return back()->withInput()->withErrors([
+                'phone' => custom_trans('Confirm your WhatsApp number with a code to open the payment button.', 'front'),
+            ]);
         }
+
+        $user->update(['phone' => $request->phone]);
 
         try {
             DB::beginTransaction();

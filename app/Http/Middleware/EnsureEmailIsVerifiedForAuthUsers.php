@@ -14,7 +14,7 @@ class EnsureEmailIsVerifiedForAuthUsers
      *
      * Students can sign up, enroll and pay without verifying first (enrollment is kept),
      * but opening the course content and getting a certificate need a verified account
-     * (email or WhatsApp, per admin settings).
+     * (email link).
      *
      * Note: certificate.verify is the public certificate lookup page and is NOT gated.
      */
@@ -53,15 +53,6 @@ class EnsureEmailIsVerifiedForAuthUsers
             ? custom_trans('Please verify your account to open the course.', 'front')
             : custom_trans('Please verify your account to get your certificate.', 'front');
 
-        if ($user->phone && ($verification->isWhatsappReady() || !$verification->isEmailEnabled())) {
-            return redirect()->route('whatsapp.verify')->with('info', $message);
-        }
-
-        if ($verification->isEmailEnabled()) {
-            return redirect()->route('verification.notice')->with('info', $message);
-        }
-
-        // WhatsApp-only verification but no phone on file yet: ask for it first
-        return redirect()->route('profile.edit')->with('info', $message);
+        return redirect()->route('verification.notice')->with('info', $message);
     }
 }

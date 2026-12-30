@@ -81,7 +81,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/reset-password', [ForgotPasswordController::class, 'resetPassword'])->name('password.reset.attempt');
 });
 
-// Verification Routes (email link + WhatsApp OTP — both coexist; active method controlled by admin settings)
+// Email verification routes
 Route::middleware(['auth'])->group(function () {
     // Email verification
     Route::get('/email/verify', function () {
@@ -91,12 +91,6 @@ Route::middleware(['auth'])->group(function () {
         $request->user()->sendEmailVerificationNotification();
         return back()->with('success', 'Verification link sent! Please check your email.');
     })->middleware(['throttle:6,1'])->name('verification.send');
-
-    // WhatsApp OTP verification
-    Route::get('/verify-whatsapp', [AuthController::class, 'showWhatsappVerify'])->name('whatsapp.verify');
-    Route::post('/verify-whatsapp', [AuthController::class, 'verifyWhatsappOtp'])->middleware('throttle:10,1')->name('whatsapp.verify.attempt');
-    Route::post('/verify-whatsapp/resend', [AuthController::class, 'resendWhatsappOtp'])->middleware('throttle:3,1')->name('whatsapp.verify.resend');
-    Route::post('/verify-whatsapp/phone', [AuthController::class, 'changeWhatsappNumber'])->middleware('throttle:5,1')->name('whatsapp.verify.phone');
 
     // X (Twitter) sign-in: collect email when X did not provide one
     Route::get('/auth/x/complete-profile', [App\Http\Controllers\SocialAuthController::class, 'showCompleteProfileForm'])->name('auth.x.complete-profile');
@@ -321,6 +315,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
     Route::post('/checkout/apply-coupon', [CheckoutController::class, 'applyCoupon'])->name('checkout.apply-coupon');
     Route::post('/checkout/remove-coupon', [CheckoutController::class, 'removeCoupon'])->name('checkout.remove-coupon');
+    // WhatsApp number confirmation before paying (own throttle counters)
+    Route::post('/checkout/whatsapp/send', [App\Http\Controllers\CheckoutWhatsappController::class, 'send'])->middleware('throttle:5,1,wa-send')->name('checkout.whatsapp.send');
+    Route::post('/checkout/whatsapp/verify', [App\Http\Controllers\CheckoutWhatsappController::class, 'verify'])->middleware('throttle:10,1,wa-verify')->name('checkout.whatsapp.verify');
+    Route::get('/checkout/whatsapp/status', [App\Http\Controllers\CheckoutWhatsappController::class, 'status'])->middleware('throttle:40,1,wa-status')->name('checkout.whatsapp.status');
     Route::post('/checkout/process', [CheckoutController::class, 'process'])->name('checkout.process');
     Route::get('/checkout/payment/{order}', [CheckoutController::class, 'payment'])->name('checkout.payment');
     Route::post('/checkout/payment/{order}/complete', [CheckoutController::class, 'completePayment'])->name('checkout.payment.complete');

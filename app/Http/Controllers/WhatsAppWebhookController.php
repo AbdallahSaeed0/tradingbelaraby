@@ -28,6 +28,16 @@ class WhatsAppWebhookController extends Controller
     {
         Log::info('WhatsApp webhook event', $request->all());
 
+        foreach ((array) $request->input('entry.*.changes.*.value.statuses.*') as $status) {
+            if (($status['status'] ?? null) === 'failed' && !empty($status['id'])) {
+                app(\App\Services\WhatsAppService::class)->recordDeliveryFailure(
+                    (string) $status['id'],
+                    isset($status['errors'][0]['code']) ? (int) $status['errors'][0]['code'] : null,
+                    $status['errors'][0]['title'] ?? null
+                );
+            }
+        }
+
         return response()->json(['status' => 'ok']);
     }
 }

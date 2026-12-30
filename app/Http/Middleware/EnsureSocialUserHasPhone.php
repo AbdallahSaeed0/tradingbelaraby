@@ -19,7 +19,6 @@ class EnsureSocialUserHasPhone
         'logout',
         'language.switch',
         'verification.*',
-        'whatsapp.verify*',
     ];
 
     public function handle(Request $request, Closure $next): Response

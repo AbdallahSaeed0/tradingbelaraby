@@ -128,6 +128,9 @@
                                     'value' => old('phone', $user->phone),
                                     'wrapperClass' => 'col-md-6 mb-3',
                                 ])
+                                @if ($whatsappOtp)
+                                    @include('checkout.partials.whatsapp-otp')
+                                @endif
                             </div>
                             <div class="mb-3">
                                 <label for="address" class="form-label">{{ custom_trans('address', 'front') }}</label>
@@ -481,6 +484,12 @@
                                     <i class="fas fa-lock me-2"></i>
                                     {{ custom_trans('complete_purchase', 'front') }}
                                 </button>
+
+                                @if ($whatsappOtp)
+                                    <a href="#waOtp" id="waPayHint" class="d-block text-center small mb-3">
+                                        {{ custom_trans('Confirm your WhatsApp number with a code to open the payment button.', 'front') }}
+                                    </a>
+                                @endif
 
                                 <div class="text-center mb-3">
                                     <small class="text-muted">
