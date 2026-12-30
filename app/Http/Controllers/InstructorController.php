@@ -38,8 +38,14 @@ class InstructorController extends Controller
             $query->where('name', 'instructor');
         })
         ->where('is_active', true)
-        ->withCount('courses')
-        ->get();
+        ->with([
+            'courses' => fn ($query) => $query->where('status', 'published'),
+            'coursesAssigned' => fn ($query) => $query->where('status', 'published'),
+        ])
+        ->get()
+        // Same courses as on the profile page: own and assigned, each counted once
+        ->each(fn ($instructor) => $instructor->published_courses_count = $instructor->courses
+            ->merge($instructor->coursesAssigned)->unique('id')->count());
 
         return view('instructor.index', compact('instructors'));
     }

@@ -3395,4 +3395,8 @@ return [
         'en' => 'Your cart is empty',
         'ar' => 'سلة التسوق فارغة',
     ],
+    'No instructors yet' => [
+        'en' => 'No instructors yet',
+        'ar' => 'لا يوجد مدربون حتى الآن',
+    ],
 ];
