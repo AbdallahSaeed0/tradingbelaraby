@@ -96,6 +96,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/verify-whatsapp', [AuthController::class, 'showWhatsappVerify'])->name('whatsapp.verify');
     Route::post('/verify-whatsapp', [AuthController::class, 'verifyWhatsappOtp'])->middleware('throttle:10,1')->name('whatsapp.verify.attempt');
     Route::post('/verify-whatsapp/resend', [AuthController::class, 'resendWhatsappOtp'])->middleware('throttle:3,1')->name('whatsapp.verify.resend');
+    Route::post('/verify-whatsapp/phone', [AuthController::class, 'changeWhatsappNumber'])->middleware('throttle:5,1')->name('whatsapp.verify.phone');
 
     // X (Twitter) sign-in: collect email when X did not provide one
     Route::get('/auth/x/complete-profile', [App\Http\Controllers\SocialAuthController::class, 'showCompleteProfileForm'])->name('auth.x.complete-profile');

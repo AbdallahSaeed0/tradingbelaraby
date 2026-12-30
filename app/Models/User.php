@@ -9,6 +9,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use App\Notifications\VerifyEmailNotification;
+use App\Services\WhatsAppService;
 use Illuminate\Support\Facades\Session;
 
 class User extends Authenticatable implements MustVerifyEmail
@@ -31,6 +32,17 @@ class User extends Authenticatable implements MustVerifyEmail
         'date_of_birth'       => 'date',
         'password'            => 'hashed',
     ];
+
+    protected static function booted(): void
+    {
+        // A different number has to be verified again
+        static::updating(function (User $user) {
+            if ($user->isDirty('phone') && !$user->isDirty('phone_verified_at')
+                && WhatsAppService::normalizePhone($user->getOriginal('phone')) !== WhatsAppService::normalizePhone($user->phone)) {
+                $user->phone_verified_at = null;
+            }
+        });
+    }
 
     public function hasVerifiedPhone(): bool
     {

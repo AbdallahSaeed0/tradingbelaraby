@@ -53,7 +53,7 @@ class EnsureEmailIsVerifiedForAuthUsers
             ? custom_trans('Please verify your account to open the course.', 'front')
             : custom_trans('Please verify your account to get your certificate.', 'front');
 
-        if ($verification->isWhatsappEnabled() && $user->phone) {
+        if ($user->phone && ($verification->isWhatsappReady() || !$verification->isEmailEnabled())) {
             return redirect()->route('whatsapp.verify')->with('info', $message);
         }
 

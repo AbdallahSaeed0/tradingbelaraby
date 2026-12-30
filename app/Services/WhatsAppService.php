@@ -18,35 +18,142 @@ use Illuminate\Support\Facades\Log;
  */
 class WhatsAppService
 {
-    private const OTP_CACHE_PREFIX   = 'whatsapp_otp:';
-    private const OTP_EXPIRY_MINUTES = 10;
+    /** Results of requestOtp() */
+    public const OTP_SENT        = 'sent';
+    public const OTP_LIMITED     = 'limited';     // too many codes for this number / IP in the last hour
+    public const OTP_INVALID     = 'invalid';     // WhatsApp cannot deliver to this number
+    public const OTP_UNAVAILABLE = 'unavailable'; // not configured, bad token, template problem, Meta down
+
+    private const OTP_CACHE_PREFIX     = 'whatsapp_otp:';
+    private const OTP_EXPIRY_MINUTES   = 10;
+    private const OTP_MAX_ATTEMPTS     = 5;
+    private const OTP_PER_PHONE_HOURLY = 3;
+    private const OTP_PER_IP_HOURLY    = 20; // high enough for students sharing one mobile-network IP
+
+    /** Meta error codes that are about the recipient's number, not about our account */
+    private const RECIPIENT_ERROR_CODES = [131021, 131026, 131030];
+
+    /**
+     * International number, digits only (what the Cloud API expects). Local Egyptian and
+     * Saudi mobile numbers saved without a country code get theirs.
+     */
+    public static function normalizePhone(?string $phone): string
+    {
+        $digits = preg_replace('/\D/', '', (string) $phone);
+
+        if (str_starts_with($digits, '00')) {
+            return substr($digits, 2);
+        }
+        if (preg_match('/^01[0125]\d{8}$/', $digits)) {
+            return '2' . $digits;
+        }
+        if (preg_match('/^05\d{8}$/', $digits)) {
+            return '966' . substr($digits, 1);
+        }
+
+        return $digits;
+    }
 
     public function sendOtp(string $phone, string $language = 'en'): bool
     {
-        $otp = (string) random_int(100000, 999999);
+        return $this->requestOtp($phone) === self::OTP_SENT;
+    }
 
-        $cacheKey = self::OTP_CACHE_PREFIX . $phone;
-        Cache::put($cacheKey, $otp, now()->addMinutes(self::OTP_EXPIRY_MINUTES));
+    /**
+     * Generate a code, send it and remember it. A code sent earlier keeps working
+     * when the new one could not be sent.
+     *
+     * @return string one of the OTP_* results
+     */
+    public function requestOtp(string $phone): string
+    {
+        $phone = self::normalizePhone($phone);
+        if (strlen($phone) < 8) {
+            return self::OTP_INVALID;
+        }
 
-        return $this->sendOtpMessage($phone, $otp, $language);
+        $limits = [
+            'whatsapp_otp_count:phone:' . $phone => self::OTP_PER_PHONE_HOURLY,
+            'whatsapp_otp_count:ip:' . sha1((string) request()->ip()) => self::OTP_PER_IP_HOURLY,
+        ];
+
+        // Count first, so parallel requests cannot slip past the limit
+        $counted = [];
+        foreach ($limits as $key => $max) {
+            Cache::add($key, 0, now()->addHour());
+            $counted[] = $key;
+            if (Cache::increment($key) > $max) {
+                $this->uncount($counted);
+                return self::OTP_LIMITED;
+            }
+        }
+
+        $otp    = (string) random_int(100000, 999999);
+        $result = $this->sendOtpMessage($phone, $otp);
+
+        if ($result !== self::OTP_SENT) {
+            $this->uncount($counted);
+            return $result;
+        }
+
+        $expiresAt = now()->addMinutes(self::OTP_EXPIRY_MINUTES);
+        Cache::put(self::OTP_CACHE_PREFIX . $phone, [
+            'hash'       => $this->hashOtp($phone, $otp),
+            'attempts'   => 0,
+            'expires_at' => $expiresAt->timestamp,
+        ], $expiresAt);
+
+        return self::OTP_SENT;
     }
 
     public function verifyOtp(string $phone, string $otp): bool
     {
-        $cacheKey  = self::OTP_CACHE_PREFIX . $phone;
-        $storedOtp = Cache::get($cacheKey);
+        $phone = self::normalizePhone($phone);
+        $key   = self::OTP_CACHE_PREFIX . $phone;
 
-        if (!$storedOtp || $storedOtp !== $otp) {
+        try {
+            // One check at a time per number, so parallel guesses all count
+            return Cache::lock($key . ':lock', 5)->block(3, function () use ($key, $phone, $otp) {
+                $stored = Cache::get($key);
+
+                if (!is_array($stored) || $stored['expires_at'] <= now()->timestamp) {
+                    return false;
+                }
+
+                if (hash_equals($stored['hash'], $this->hashOtp($phone, $otp))) {
+                    Cache::forget($key);
+                    return true;
+                }
+
+                $stored['attempts']++;
+                if ($stored['attempts'] >= self::OTP_MAX_ATTEMPTS) {
+                    Cache::forget($key);
+                } else {
+                    Cache::put($key, $stored, \Illuminate\Support\Carbon::createFromTimestamp($stored['expires_at']));
+                }
+
+                return false;
+            });
+        } catch (\Illuminate\Contracts\Cache\LockTimeoutException) {
             return false;
         }
-
-        Cache::forget($cacheKey);
-        return true;
     }
 
     public function hasActiveOtp(string $phone): bool
     {
-        return Cache::has(self::OTP_CACHE_PREFIX . $phone);
+        return is_array(Cache::get(self::OTP_CACHE_PREFIX . self::normalizePhone($phone)));
+    }
+
+    private function hashOtp(string $phone, string $otp): string
+    {
+        return hash_hmac('sha256', $phone . '|' . $otp, (string) config('app.key'));
+    }
+
+    private function uncount(array $keys): void
+    {
+        foreach ($keys as $key) {
+            Cache::decrement($key);
+        }
     }
 
     /**
@@ -64,7 +171,7 @@ class WhatsAppService
 
         $payload = [
             'messaging_product' => 'whatsapp',
-            'to' => $phone,
+            'to' => self::normalizePhone($phone),
             'type' => 'template',
             'template' => [
                 'name' => $templateName,
@@ -99,7 +206,7 @@ class WhatsAppService
         return false;
     }
 
-    private function sendOtpMessage(string $phone, string $otp, string $language): bool
+    private function sendOtpMessage(string $phone, string $otp): string
     {
         $config        = app(VerificationSettingsService::class)->getWhatsappConfig();
         $token         = $config['token'];
@@ -109,10 +216,11 @@ class WhatsAppService
 
         if (!$token || !$phoneNumberId) {
             Log::error('WhatsApp service is not configured (missing META_WHATSAPP_TOKEN or META_WHATSAPP_PHONE_NUMBER_ID)');
-            return false;
+            return self::OTP_UNAVAILABLE;
         }
 
-        $langCode = $language === 'ar' ? 'ar' : 'en_US';
+        // The language the template was approved in; asking for any other one fails
+        $langCode = config('services.meta_whatsapp.otp_template_lang', 'ar');
 
         $payload = [
             'messaging_product' => 'whatsapp',
@@ -142,23 +250,27 @@ class WhatsAppService
 
         try {
             $response = Http::withToken($token)
+                ->timeout(10)
                 ->post("https://graph.facebook.com/{$apiVersion}/{$phoneNumberId}/messages", $payload);
 
             if ($response->successful()) {
                 Log::info('WhatsApp OTP sent', ['phone' => substr($phone, 0, -4) . '****']);
-                return true;
+                return self::OTP_SENT;
             }
 
             Log::warning('WhatsApp OTP failed', [
                 'status' => $response->status(),
                 'body'   => $response->body(),
             ]);
-            return false;
+
+            return $response->status() === 400 && in_array((int) $response->json('error.code'), self::RECIPIENT_ERROR_CODES, true)
+                ? self::OTP_INVALID
+                : self::OTP_UNAVAILABLE;
         } catch (\Throwable $e) {
             Log::error('WhatsApp OTP exception', [
                 'message' => $e->getMessage(),
             ]);
-            return false;
+            return self::OTP_UNAVAILABLE;
         }
     }
 }

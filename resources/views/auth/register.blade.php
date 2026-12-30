@@ -53,6 +53,11 @@
                 @enderror
             </div>
 
+            @include('partials.intl-phone-input', [
+                'id' => 'phone',
+                'label' => custom_trans('WhatsApp number', 'front'),
+            ])
+
             <div class="mb-3">
                 <label for="password" class="form-label">{{ custom_trans('Password', 'front') }}</label>
                 <input type="password" name="password" id="password" required

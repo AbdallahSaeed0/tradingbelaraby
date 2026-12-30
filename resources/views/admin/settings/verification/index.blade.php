@@ -84,7 +84,7 @@
                                         <span class="verification-method-content">
                                             <strong class="verification-method-title">Email Link</strong>
                                             <span class="verification-method-desc">
-                                                Send a verification link to the user's email. Phone number is optional at registration.
+                                                Send a verification link to the user's email. Phone number is still required on the website, but no code is sent.
                                             </span>
                                         </span>
                                     </label>

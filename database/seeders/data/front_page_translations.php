@@ -3339,4 +3339,60 @@ return [
         'en' => 'Sec',
         'ar' => 'ثانية',
     ],
+    'Please enter your WhatsApp number.' => [
+        'en' => 'Please enter your WhatsApp number.',
+        'ar' => 'من فضلك اكتب رقم الواتساب.',
+    ],
+    'Your WhatsApp number' => [
+        'en' => 'Your WhatsApp number',
+        'ar' => 'رقم الواتساب الخاص بك',
+    ],
+    'Please enter the 6-digit code.' => [
+        'en' => 'Please enter the 6-digit code.',
+        'ar' => 'من فضلك اكتب الكود المكون من 6 أرقام.',
+    ],
+    'The code is wrong or has expired. After 5 wrong tries you need a new code.' => [
+        'en' => 'The code is wrong or has expired. After 5 wrong tries you need a new code.',
+        'ar' => 'الكود غير صحيح أو انتهت صلاحيته. بعد 5 محاولات خاطئة ستحتاج إلى كود جديد.',
+    ],
+    'Your WhatsApp number has been verified.' => [
+        'en' => 'Your WhatsApp number has been verified.',
+        'ar' => 'تم تأكيد رقم الواتساب بنجاح.',
+    ],
+    'A new verification code has been sent to your WhatsApp.' => [
+        'en' => 'A new verification code has been sent to your WhatsApp.',
+        'ar' => 'تم إرسال كود تحقق جديد إلى الواتساب.',
+    ],
+    'Too many codes were requested. Use the last code you received or try again in an hour.' => [
+        'en' => 'Too many codes were requested. Use the last code you received or try again in an hour.',
+        'ar' => 'تم طلب أكواد كثيرة. استخدم آخر كود وصلك أو حاول مرة أخرى بعد ساعة.',
+    ],
+    'We could not send a code to this number. Check that it is correct and has WhatsApp.' => [
+        'en' => 'We could not send a code to this number. Check that it is correct and has WhatsApp.',
+        'ar' => 'لم نتمكن من إرسال الكود إلى هذا الرقم. تأكد أنه صحيح وعليه واتساب.',
+    ],
+    'We could not send the code right now. Please try again in a few minutes.' => [
+        'en' => 'We could not send the code right now. Please try again in a few minutes.',
+        'ar' => 'لم نتمكن من إرسال الكود الآن. حاول مرة أخرى بعد دقائق.',
+    ],
+    'Confirm your WhatsApp number to complete your payment.' => [
+        'en' => 'Confirm your WhatsApp number to complete your payment.',
+        'ar' => 'أكّد رقم الواتساب لإتمام الدفع.',
+    ],
+    'The code is valid for 10 minutes.' => [
+        'en' => 'The code is valid for 10 minutes.',
+        'ar' => 'الكود صالح لمدة 10 دقائق.',
+    ],
+    'Wrong number? Change it' => [
+        'en' => 'Wrong number? Change it',
+        'ar' => 'الرقم غير صحيح؟ غيّره',
+    ],
+    'Save and send the code' => [
+        'en' => 'Save and send the code',
+        'ar' => 'حفظ وإرسال الكود',
+    ],
+    'Verify by email instead' => [
+        'en' => 'Verify by email instead',
+        'ar' => 'التحقق عبر البريد الإلكتروني بدلًا من ذلك',
+    ],
 ];

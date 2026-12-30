@@ -33,6 +33,16 @@ class VerificationSettingsService
     }
 
     /**
+     * WhatsApp verification is switched on AND can actually send codes.
+     */
+    public function isWhatsappReady(): bool
+    {
+        $config = $this->getWhatsappConfig();
+
+        return $this->isWhatsappEnabled() && $config['token'] && $config['phone_number_id'];
+    }
+
+    /**
      * Returns the WhatsApp API config, preferring DB values over .env fallbacks.
      */
     public function getWhatsappConfig(): array

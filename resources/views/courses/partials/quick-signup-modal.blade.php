@@ -47,6 +47,10 @@
                         <input type="email" name="email" id="qs_email" class="form-control" required autocomplete="email" inputmode="email">
                         <div class="invalid-feedback" data-error-for="email"></div>
                     </div>
+                    @include('partials.intl-phone-input', [
+                        'id' => 'qs_phone',
+                        'label' => custom_trans('WhatsApp number', 'front'),
+                    ])
                     <div class="mb-3">
                         <label for="qs_password" class="form-label">{{ custom_trans('Password', 'front') }}</label>
                         <input type="password" name="password" id="qs_password" class="form-control" required minlength="6" autocomplete="new-password">

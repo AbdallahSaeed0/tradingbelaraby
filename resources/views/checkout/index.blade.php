@@ -124,7 +124,7 @@
                                         value="{{ $user->email }}" required>
                                 </div>
                                 @include('partials.intl-phone-input', [
-                                    'label' => custom_trans('phone', 'front') . ' *',
+                                    'label' => custom_trans('WhatsApp number', 'front') . ' *',
                                     'value' => old('phone', $user->phone),
                                     'wrapperClass' => 'col-md-6 mb-3',
                                 ])
