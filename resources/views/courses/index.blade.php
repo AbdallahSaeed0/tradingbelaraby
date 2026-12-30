@@ -151,6 +151,7 @@
                                                     <span class="badge" style="background:#ff7043"><bdi>{{ $course->formatted_price }}</bdi></span>
                                                 @endif
                                             </div>
+                                            @include('partials.courses.discount-countdown', ['variant' => 'card'])
                                         </div>
                                         <div class="course-card--list__body flex-grow-1 d-flex flex-column p-3 p-md-4">
                                             <div class="course-category mb-2">

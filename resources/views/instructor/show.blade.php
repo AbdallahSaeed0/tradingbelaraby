@@ -85,6 +85,7 @@
                                             {{ custom_trans('Free', 'front') }}
                                         </span>
                                     @endif
+                                    @include('partials.courses.discount-countdown', ['variant' => 'card'])
                                 </div>
                                 <div class="course-content p-3">
                                     <h5 class="course-title fw-bold mb-2">
