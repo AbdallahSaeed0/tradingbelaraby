@@ -43,7 +43,7 @@ body {
     height: 100%;
     position: absolute;
     width: 32%;
-    background: #ff7350;
+    background: #cf4512;
     top: 0;
     z-index: 0;
     left: -25px;
@@ -59,7 +59,7 @@ body {
 }
 
 .col-md-4.top-bar-left-colored {
-    background: #ff7350;
+    background: #cf4512;
     color: #fff;
     display: flex;
     align-items: center;

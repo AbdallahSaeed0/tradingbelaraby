@@ -37,7 +37,7 @@
   transition: background 0.2s, color 0.2s;
 }
 .footer-social-icon:hover {
-  background: #ff7043;
+  background: #b93a0c;
   color: #fff;
 }
 .footer-links li {
@@ -50,7 +50,7 @@
   font-size: 0.9rem;
 }
 .footer-links a:hover {
-  color: #ff7043;
+  color: #ff9a76;
 }
 .footer-post {
   margin-bottom: 0.75rem;
@@ -70,7 +70,7 @@
 }
 .footer-post-date {
   font-size: 0.85rem;
-  color: #ff7043;
+  color: #ff9a76;
   font-weight: 500;
 }
 .footer-contact-item {
@@ -86,7 +86,7 @@
   width: 36px;
   height: 36px;
   padding: 12px;
-  background: #ff7043;
+  background: #cf4512;
   color: #fff;
   border-radius: 50%;
   font-size: 1rem;
@@ -131,7 +131,7 @@
   z-index: 999;
   display: none;
   background: #fff;
-  color: #ff7043;
+  color: #c2410c;
   border: 2px solid #ff7043;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   transition: background 0.2s, color 0.2s;
@@ -139,7 +139,7 @@
   height: 48px;
 }
 #backToTopBtn:hover {
-  background: #ff7043;
+  background: #b93a0c;
   color: #fff;
 }
 
@@ -319,7 +319,7 @@
   text-align: left;
 }
 .store-badge__text small {
-  font-size: 8px;
+  font-size: 10px;
   letter-spacing: 0.02em;
 }
 .store-badge__text strong {

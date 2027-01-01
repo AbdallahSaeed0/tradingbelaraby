@@ -157,7 +157,7 @@
                         Not affiliated with TradingView Inc. No live or delayed market data.
                     </p>
                     <a href="{{ route('home') }}" class="btn btn-outline-primary btn-sm" style="pointer-events:auto">
-                        <i class="fas fa-arrow-left me-1"></i>{{ custom_trans('home', 'front') }}
+                        <i class="flip-rtl fas fa-arrow-left me-1"></i>{{ custom_trans('home', 'front') }}
                     </a>
                 </div>
 

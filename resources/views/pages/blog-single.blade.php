@@ -102,7 +102,7 @@
                                     <i class="fas fa-share me-1"></i> {{ custom_trans('Share', 'front') }}
                                 </button>
                                 <a href="{{ route('blog.index') }}" class="btn btn-outline-secondary btn-sm">
-                                    <i class="fas fa-arrow-left me-1"></i> {{ custom_trans('Back to Blog', 'front') }}
+                                    <i class="flip-rtl fas fa-arrow-left me-1"></i> {{ custom_trans('Back to Blog', 'front') }}
                                 </a>
                             </div>
                         </div>

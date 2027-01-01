@@ -57,32 +57,8 @@ class LiveClassController extends Controller
      */
     public function show(LiveClass $liveClass)
     {
-        $user = Auth::user();
-
-        $liveClass->load(['course', 'instructor']);
-
-        $isRegistered = false;
-        $registration = null;
-
-        if ($user) {
-            $registration = LiveClassRegistration::where('user_id', $user->id)
-                ->where('live_class_id', $liveClass->id)
-                ->first();
-            $isRegistered = (bool) $registration;
-        }
-
-        $canRegister = $liveClass->canUserRegister($user);
-        $spotsRemaining = $liveClass->max_participants
-            ? $liveClass->max_participants - $liveClass->registrations()->count()
-            : null;
-
-        return view('live-classes.show', compact(
-            'liveClass',
-            'isRegistered',
-            'registration',
-            'canRegister',
-            'spotsRemaining'
-        ));
+        // The session page is the shareable /live/{id} page
+        return redirect()->route('live.share', $liveClass);
     }
 
     /**

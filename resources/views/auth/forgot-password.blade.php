@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="container py-5 max-w-520">
-        <h2 class="text-center mb-4">{{ custom_trans("I don't remember my password", 'front') }}</h2>
+        <h1 class="h2 text-center mb-4">{{ custom_trans("I don't remember my password", 'front') }}</h1>
 
         @if (session('info'))
             <div class="alert alert-info alert-dismissible fade show" role="alert">

@@ -9,10 +9,10 @@
     --surface-2: #f8f9fa;
     --border: #dee2e6;
     --text: #333333;
-    --muted: #6c757d;
+    --muted: #5b6470;
     --primary: #2563eb;
     --primary-contrast: #ffffff;
-    --warning: #d97706;
+    --warning: #b45309;
     --warning-contrast: #ffffff;
     --radius: 8px;
     --radius-lg: 12px;
@@ -25,8 +25,8 @@
     --admin-sidebar-bg: #ffffff;
     --admin-navbar-bg: #ffffff;
     --admin-text: #333333;
-    --admin-text-secondary: #6c757d;
-    --admin-text-muted: #6c757d;
+    --admin-text-secondary: #5b6470;
+    --admin-text-muted: #5b6470;
     --admin-border: #dee2e6;
     --admin-border-light: #e9ecef;
     --admin-shadow: rgba(0, 0, 0, 0.05);
@@ -52,7 +52,7 @@
     --surface-2: #252836;
     --border: #3d4153;
     --text: #e4e6eb;
-    --muted: #8a8d91;
+    --muted: #a9adb5;
     --primary: #3b82f6;
     --primary-contrast: #ffffff;
     --warning: #f59e0b;
@@ -66,7 +66,7 @@
     --admin-navbar-bg: #2d3142;
     --admin-text: #e4e6eb;
     --admin-text-secondary: #b0b3b8;
-    --admin-text-muted: #8a8d91;
+    --admin-text-muted: #a9adb5;
     --admin-border: #3d4153;
     --admin-border-light: #3d4153;
     --admin-shadow: rgba(0, 0, 0, 0.3);
@@ -266,7 +266,7 @@ body {
     color: var(--admin-text) !important;
 }
 
-.card *:not(.badge):not(.btn):not(.btn-group):not(.btn-group *) {
+.card *:not(.badge):not(.btn):not(.btn-group):not(.btn-group *):not(:is(.btn, .badge, .stat-icon, .icon-shape, .avatar, [class*="bg-"]:not(.bg-light):not(.bg-white):not(.bg-transparent))):not(:is(.btn, .badge, .stat-icon, .icon-shape, .avatar, [class*="bg-"]:not(.bg-light):not(.bg-white):not(.bg-transparent)) *):not(:is(.text-primary, .text-success, .text-danger, .text-info, .text-warning, .text-white, .text-muted)) {
     color: var(--admin-text) !important;
 }
 
@@ -283,7 +283,7 @@ body {
     color: var(--admin-text) !important;
 }
 
-.card-header *:not(.badge):not(.btn):not(.btn *) {
+.card-header *:not(.badge):not(.btn):not(.btn *):not(:is(.btn, .badge, .stat-icon, .icon-shape, .avatar, [class*="bg-"]:not(.bg-light):not(.bg-white):not(.bg-transparent))):not(:is(.btn, .badge, .stat-icon, .icon-shape, .avatar, [class*="bg-"]:not(.bg-light):not(.bg-white):not(.bg-transparent)) *):not(:is(.text-primary, .text-success, .text-danger, .text-info, .text-warning, .text-white, .text-muted)) {
     color: var(--admin-text) !important;
 }
 
@@ -300,7 +300,7 @@ body {
     color: var(--admin-text) !important;
 }
 
-.card-body *:not(.badge):not(.btn):not(.btn-group):not(.btn-group *):not(.form-control):not(.form-select) {
+.card-body *:not(.badge):not(.btn):not(.btn-group):not(.btn-group *):not(.form-control):not(.form-select):not(:is(.btn, .badge, .stat-icon, .icon-shape, .avatar, [class*="bg-"]:not(.bg-light):not(.bg-white):not(.bg-transparent))):not(:is(.btn, .badge, .stat-icon, .icon-shape, .avatar, [class*="bg-"]:not(.bg-light):not(.bg-white):not(.bg-transparent)) *):not(:is(.text-primary, .text-success, .text-danger, .text-info, .text-warning, .text-white, .text-muted)) {
     color: var(--admin-text) !important;
 }
 
@@ -317,7 +317,7 @@ body {
     color: var(--admin-text) !important;
 }
 
-.card-footer * {
+.card-footer *:not(:is(.btn, .badge, .stat-icon, .icon-shape, .avatar, [class*="bg-"]:not(.bg-light):not(.bg-white):not(.bg-transparent))):not(:is(.btn, .badge, .stat-icon, .icon-shape, .avatar, [class*="bg-"]:not(.bg-light):not(.bg-white):not(.bg-transparent)) *):not(:is(.text-primary, .text-success, .text-danger, .text-info, .text-warning, .text-white, .text-muted)) {
     color: var(--admin-text) !important;
 }
 
@@ -348,7 +348,7 @@ body {
     border-color: var(--admin-border) !important;
 }
 
-.table * {
+.table *:not(:is(.btn, .badge, .stat-icon, .icon-shape, .avatar, [class*="bg-"]:not(.bg-light):not(.bg-white):not(.bg-transparent))):not(:is(.btn, .badge, .stat-icon, .icon-shape, .avatar, [class*="bg-"]:not(.bg-light):not(.bg-white):not(.bg-transparent)) *):not(:is(.text-primary, .text-success, .text-danger, .text-info, .text-warning, .text-white, .text-muted)) {
     color: var(--admin-text) !important;
 }
 
@@ -359,7 +359,7 @@ body {
 .table thead > tr > * {
     background-color: var(--admin-dropdown-hover) !important;
     border-bottom-color: var(--admin-border) !important;
-    color: #212529 !important;
+    color: var(--admin-text) !important;
 }
 
 /* Table header styles moved to admin-tables.css for better organization */
@@ -384,7 +384,7 @@ body {
     color: var(--admin-text) !important;
 }
 
-.table tbody tr * {
+.table tbody tr *:not(:is(.btn, .badge, .stat-icon, .icon-shape, .avatar, [class*="bg-"]:not(.bg-light):not(.bg-white):not(.bg-transparent))):not(:is(.btn, .badge, .stat-icon, .icon-shape, .avatar, [class*="bg-"]:not(.bg-light):not(.bg-white):not(.bg-transparent)) *):not(:is(.text-primary, .text-success, .text-danger, .text-info, .text-warning, .text-white, .text-muted)) {
     color: var(--admin-text) !important;
 }
 
@@ -397,7 +397,7 @@ body {
     color: var(--admin-text) !important;
 }
 
-.table tbody tr:hover * {
+.table tbody tr:hover *:not(:is(.btn, .badge, .stat-icon, .icon-shape, .avatar, [class*="bg-"]:not(.bg-light):not(.bg-white):not(.bg-transparent))):not(:is(.btn, .badge, .stat-icon, .icon-shape, .avatar, [class*="bg-"]:not(.bg-light):not(.bg-white):not(.bg-transparent)) *):not(:is(.text-primary, .text-success, .text-danger, .text-info, .text-warning, .text-white, .text-muted)) {
     color: var(--admin-text) !important;
 }
 
@@ -410,7 +410,7 @@ body {
     color: var(--admin-text) !important;
 }
 
-.table tbody tr:nth-child(even) * {
+.table tbody tr:nth-child(even) *:not(:is(.btn, .badge, .stat-icon, .icon-shape, .avatar, [class*="bg-"]:not(.bg-light):not(.bg-white):not(.bg-transparent))):not(:is(.btn, .badge, .stat-icon, .icon-shape, .avatar, [class*="bg-"]:not(.bg-light):not(.bg-white):not(.bg-transparent)) *):not(:is(.text-primary, .text-success, .text-danger, .text-info, .text-warning, .text-white, .text-muted)) {
     color: var(--admin-text) !important;
 }
 
@@ -421,8 +421,8 @@ body {
     background-color: inherit !important;
 }
 
-.table td *,
-.table th * {
+.table td *:not(:is(.btn, .badge, .stat-icon, .icon-shape, .avatar, [class*="bg-"]:not(.bg-light):not(.bg-white):not(.bg-transparent))):not(:is(.btn, .badge, .stat-icon, .icon-shape, .avatar, [class*="bg-"]:not(.bg-light):not(.bg-white):not(.bg-transparent)) *):not(:is(.text-primary, .text-success, .text-danger, .text-info, .text-warning, .text-white, .text-muted)),
+.table th *:not(:is(.btn, .badge, .stat-icon, .icon-shape, .avatar, [class*="bg-"]:not(.bg-light):not(.bg-white):not(.bg-transparent))):not(:is(.btn, .badge, .stat-icon, .icon-shape, .avatar, [class*="bg-"]:not(.bg-light):not(.bg-white):not(.bg-transparent)) *):not(:is(.text-primary, .text-success, .text-danger, .text-info, .text-warning, .text-white, .text-muted)) {
     color: var(--admin-text) !important;
 }
 
@@ -571,7 +571,7 @@ body {
 }
 
 /* Badges - White text for colored backgrounds, dark text for light backgrounds */
-.badge:not(.bg-white):not(.bg-light):not(.text-dark) {
+.badge:not(.bg-white):not(.bg-light):not(.text-dark):not(.bg-info):not(.bg-warning) {
     color: #ffffff !important;
 }
 
@@ -855,8 +855,8 @@ main .card {
     color: var(--admin-text) !important;
 }
 
-.container-fluid .card *:not(.badge):not(.btn):not(.btn-group):not(.btn-group *),
-main .card *:not(.badge):not(.btn):not(.btn-group):not(.btn-group *) {
+.container-fluid .card *:not(.badge):not(.btn):not(.btn-group):not(.btn-group *):not(:is(.btn, .badge, .stat-icon, .icon-shape, .avatar, [class*="bg-"]:not(.bg-light):not(.bg-white):not(.bg-transparent))):not(:is(.btn, .badge, .stat-icon, .icon-shape, .avatar, [class*="bg-"]:not(.bg-light):not(.bg-white):not(.bg-transparent)) *):not(:is(.text-primary, .text-success, .text-danger, .text-info, .text-warning, .text-white, .text-muted)),
+main .card *:not(.badge):not(.btn):not(.btn-group):not(.btn-group *):not(:is(.btn, .badge, .stat-icon, .icon-shape, .avatar, [class*="bg-"]:not(.bg-light):not(.bg-white):not(.bg-transparent))):not(:is(.btn, .badge, .stat-icon, .icon-shape, .avatar, [class*="bg-"]:not(.bg-light):not(.bg-white):not(.bg-transparent)) *):not(:is(.text-primary, .text-success, .text-danger, .text-info, .text-warning, .text-white, .text-muted)) {
     color: var(--admin-text);
 }
 

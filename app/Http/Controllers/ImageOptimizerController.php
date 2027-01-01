@@ -57,7 +57,7 @@ class ImageOptimizerController extends Controller
         $cachePath = $this->cachePath($path, $w, $h, $wantsWebp, $sourcePng);
         $cacheFull = public_path($cachePath);
 
-        if (is_file($cacheFull) && is_readable($cacheFull)) {
+        if (is_file($cacheFull) && is_readable($cacheFull) && filesize($cacheFull) > 0) {
             return $this->sendCachedFile($cacheFull, $wantsWebp);
         }
 
@@ -122,6 +122,13 @@ class ImageOptimizerController extends Controller
             return false;
         }
 
+        // WebP cannot be written from a palette image (8-bit PNG / GIF): that was a 500 and a broken logo
+        if (! imageistruecolor($img)) {
+            imagepalettetotruecolor($img);
+        }
+        imagealphablending($img, false);
+        imagesavealpha($img, true);
+
         if ($w !== null || $h !== null) {
             $targetW = $w ?? (int) round($width * ($h / $height));
             $targetH = $h ?? (int) round($height * ($w / $width));
@@ -132,6 +139,8 @@ class ImageOptimizerController extends Controller
                 if ($resized !== false) {
                     imagedestroy($img);
                     $img = $resized;
+                    imagealphablending($img, false);
+                    imagesavealpha($img, true);
                 }
             }
         }
@@ -141,20 +150,28 @@ class ImageOptimizerController extends Controller
             @mkdir($dir, 0755, true);
         }
 
+        // Write beside the target and rename, so a failed run never leaves an empty file that pages link directly
+        $tmpPath = $destPath . '.' . uniqid('', true) . '.tmp';
         $saved = false;
         if ($toWebp && function_exists('imagewebp')) {
-            $saved = imagewebp($img, $destPath, self::WEBP_QUALITY);
+            $saved = imagewebp($img, $tmpPath, self::WEBP_QUALITY);
         }
         if (! $saved && $sourcePng && (pathinfo($destPath, PATHINFO_EXTENSION) === 'png')) {
-            $saved = imagepng($img, $destPath, 8);
+            $saved = imagepng($img, $tmpPath, 8);
         }
         if (! $saved) {
-            $saved = imagejpeg($img, $destPath, self::JPEG_QUALITY);
+            $saved = imagejpeg($img, $tmpPath, self::JPEG_QUALITY);
         }
 
         imagedestroy($img);
 
-        return $saved;
+        if (! $saved || ! @filesize($tmpPath) || ! @rename($tmpPath, $destPath)) {
+            @unlink($tmpPath);
+
+            return false;
+        }
+
+        return true;
     }
 
     private function loadImage(string $path, int $type): \GdImage|false

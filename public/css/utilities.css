@@ -55,7 +55,7 @@
 .btn-orange,
 a.btn-orange,
 button.btn-orange {
-    background: #f15a29 !important;
+    background: #cf4512 !important;
     border: none !important;
     color: #fff !important;
 }
@@ -67,7 +67,7 @@ a.btn-orange:hover,
 a.btn-orange:focus,
 button.btn-orange:hover,
 button.btn-orange:focus {
-    background: #d94e1f !important;
+    background: #b93a0c !important;
     border: none !important;
     color: #fff !important;
     box-shadow: 0 4px 12px rgba(241, 90, 41, 0.35);
@@ -91,14 +91,13 @@ button.btn-orange:focus {
 
 /* background images */
 .bg-cta-video {
-    background: url("/images/cta-bg.png")
-        center center/cover no-repeat !important;
+    background: linear-gradient(135deg, #17506b, #0f3b4f);
 }
 
 
 
 /* Hover effects */
 .hover-primary:hover {
-    color: #667eea !important;
+    color: #1c6a8a !important;
     transition: color 0.3s ease !important;
 }

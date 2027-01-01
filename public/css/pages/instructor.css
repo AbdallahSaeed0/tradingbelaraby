@@ -1,7 +1,7 @@
 /* Instructor Profile Page */
 
 .instructor-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #1c6a8a 0%, #0f4257 100%);
     color: white;
     padding: 3rem 0;
     margin-bottom: 2rem;
@@ -82,7 +82,7 @@
 
 /* Instructor Page Specific Styles */
 .bg-gradient-primary {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #1c6a8a 0%, #0f4257 100%);
 }
 
 .instructor-avatar {
@@ -124,7 +124,7 @@
     transform: translateX(-50%);
     width: 60px;
     height: 3px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #1c6a8a 0%, #0f4257 100%);
     border-radius: 2px;
 }
 

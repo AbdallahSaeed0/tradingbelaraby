@@ -88,7 +88,7 @@
 
                         <!-- Back to Checkout -->
                         <a href="{{ route('checkout.index') }}" class="btn btn-outline-light w-100">
-                            <i class="fas fa-arrow-left me-2"></i>
+                            <i class="flip-rtl fas fa-arrow-left me-2"></i>
                             {{ custom_trans('back_to_checkout', 'front') }}
                         </a>
                     </div>

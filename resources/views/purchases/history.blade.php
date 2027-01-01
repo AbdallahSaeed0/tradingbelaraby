@@ -148,7 +148,7 @@
         }
         .purchase-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
         .purchase-card:hover .purchase-thumb img { transform: scale(1.04); }
-        .purchase-thumb-empty { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; color: #94a3b8; font-size: 2rem; }
+        .purchase-thumb-empty { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; color: #64748b; font-size: 2rem; }
 
         .purchase-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: .55rem; }
         .purchase-top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
@@ -160,7 +160,7 @@
         .purchase-status.is-completed { background: #dcfce7; color: #15803d; }
         .purchase-status.is-expired { background: #fee2e2; color: #b91c1c; }
         .purchase-price { font-weight: 800; color: #1e293b; white-space: nowrap; }
-        .purchase-price.is-free { color: #16a34a; }
+        .purchase-price.is-free { color: #15803d; }
         .purchase-name { margin: 0; font-size: 1.1rem; font-weight: 700; line-height: 1.5; }
         .purchase-name a { color: #1e293b; text-decoration: none; }
         .purchase-name a:hover { color: #156481; }
@@ -169,7 +169,7 @@
             font-size: .84rem; color: #64748b;
         }
         .purchase-meta li { display: inline-flex; align-items: center; gap: .4rem; }
-        .purchase-meta i { color: #94a3b8; }
+        .purchase-meta i { color: #64748b; }
 
         .purchase-bottom { display: flex; align-items: center; gap: 1.25rem; margin-top: auto; padding-top: .35rem; }
         .purchase-progress { flex: 1 1 auto; min-width: 0; }
@@ -181,7 +181,7 @@
 
         .purchase-btn {
             display: inline-flex; align-items: center; gap: .5rem; flex: 0 0 auto;
-            padding: .6rem 1.1rem; border-radius: 10px; background: #ff7043; color: #fff;
+            padding: .6rem 1.1rem; border-radius: 10px; background: #cf4512; color: #fff;
             font-weight: 700; font-size: .9rem; text-decoration: none; white-space: nowrap;
             transition: background-color .2s ease;
         }

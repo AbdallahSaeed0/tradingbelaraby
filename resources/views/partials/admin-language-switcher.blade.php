@@ -7,7 +7,7 @@
     <div class="admin-language-switcher">
         <div class="dropdown">
             <button class="btn btn-outline-secondary btn-sm dropdown-toggle admin-lang-toggle" type="button" id="adminLanguageDropdown"
-                data-bs-toggle="dropdown" aria-expanded="false" title="Language">
+                data-bs-toggle="dropdown" aria-expanded="false" title="Language" aria-label="Language: {{ $currentLanguage ? $currentLanguage->name : 'English' }}">
                 <i class="fa fa-globe me-2"></i>
                 <span class="admin-lang-label">{{ $currentLanguage ? $currentLanguage->name : 'English' }}</span>
             </button>

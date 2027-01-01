@@ -63,7 +63,7 @@
     transform: scale(1.05);
 }
 .btn-blog-read {
-    background: #ff7043;
+    background: #cf4512;
     color: #fff;
     border-radius: 8px;
     font-weight: 500;
@@ -80,7 +80,7 @@
 
 /* Pagination */
 .blog-pagination .page-link {
-    color: #ff7043;
+    color: #c2410c;
     border-radius: 8px;
     border: none;
     margin: 0 4px;
@@ -91,7 +91,7 @@
 }
 .blog-pagination .page-item.active .page-link,
 .blog-pagination .page-link:hover {
-    background: #ff7043;
+    background: #b93a0c;
     color: #fff;
 }
 .blog-pagination .page-item {
@@ -246,7 +246,7 @@
 }
 
 .blog-body a {
-    color: #ff7043;
+    color: #c2410c;
     text-decoration: none;
     transition: color 0.2s;
 }
@@ -506,7 +506,7 @@
     justify-content: center;
     width: 100%;
     height: 100%;
-    color: #94a3b8;
+    color: #64748b;
     font-size: 2.5rem;
 }
 .blog-card-featured,
@@ -528,7 +528,7 @@
 .blog-card-featured {
     top: .75rem;
     inset-inline-start: .75rem;
-    background: #ff7043;
+    background: #cf4512;
     color: #fff;
     box-shadow: 0 4px 12px rgba(255, 112, 67, .35);
 }
@@ -605,7 +605,7 @@
     margin-inline-start: auto;
     font-size: .88rem;
     font-weight: 700;
-    color: #ff7043;
+    color: #c2410c;
     text-decoration: none;
 }
 .blog-card-more:hover { color: #156481; }
@@ -646,7 +646,7 @@ a.blog-pager-btn:hover { border-color: #156481; color: #156481; background: #f1f
     box-shadow: 0 6px 14px rgba(21, 100, 129, .25);
 }
 .blog-pager-btn.is-disabled { opacity: .4; }
-.blog-pager-gap { padding: 0 .2rem; color: #94a3b8; font-weight: 700; }
+.blog-pager-gap { padding: 0 .2rem; color: #64748b; font-weight: 700; }
 [dir="rtl"] .blog-pager-prev,
 [dir="rtl"] .blog-pager-next { transform: scaleX(-1); }
 @media (max-width: 575.98px) {
@@ -792,7 +792,7 @@ a.blog-pager-btn:hover { border-color: #156481; color: #156481; background: #f1f
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #94a3b8;
+    color: #64748b;
 }
 .side-post-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease; }
 .side-post:hover .side-post-thumb img { transform: scale(1.06); }
@@ -809,6 +809,6 @@ a.blog-pager-btn:hover { border-color: #156481; color: #156481; background: #f1f
     transition: color .2s ease;
 }
 .side-post:hover .side-post-title { color: #156481; }
-.side-post-date { display: inline-flex; align-items: center; gap: .35rem; font-size: .78rem; color: #94a3b8; }
+.side-post-date { display: inline-flex; align-items: center; gap: .35rem; font-size: .78rem; color: #64748b; }
 
 @media (max-width: 991.98px) { .article-side { position: static; } }

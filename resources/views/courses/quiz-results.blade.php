@@ -93,7 +93,7 @@
                         <!-- Action Buttons -->
                         <div class="d-flex justify-content-center gap-3">
                             <a href="{{ route('courses.learn', $quiz->course_id) }}" class="btn btn-outline-secondary">
-                                <i class="fa fa-arrow-left me-2"></i>Back to Course
+                                <i class="flip-rtl fa fa-arrow-left me-2"></i>Back to Course
                             </a>
                             @if ($quiz->allow_retake && $attempt->attempt_number < $quiz->max_attempts)
                                 <a href="{{ route('quizzes.show', $quiz) }}" class="btn btn-primary">

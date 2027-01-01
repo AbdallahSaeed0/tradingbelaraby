@@ -208,7 +208,7 @@
                                     </ul>
                                 </div>
                                 <a href="{{ route('courses.learn', $course->id) }}" class="back-btn">
-                                    <i class="fas fa-arrow-left"></i>Back to Course
+                                    <i class="flip-rtl fas fa-arrow-left"></i>Back to Course
                                 </a>
                             </div>
                         @endif

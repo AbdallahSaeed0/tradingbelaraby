@@ -81,10 +81,10 @@
     padding: 0.85rem 1.2rem;
 }
 .text-orange {
-    color: #ff7043 !important;
+    color: #c2410c !important;
 }
 .btn-orange {
-    background: #f15a29;
+    background: #cf4512;
     color: #fff;
     border: none;
     border-radius: 8px;
@@ -95,7 +95,7 @@
 }
 .btn-orange:hover,
 .btn-orange:focus {
-    background: #d94e1f;
+    background: #b93a0c;
     color: #fff;
 }
 .icon-btn {
@@ -114,7 +114,7 @@
     transition: background 0.2s, color 0.2s;
 }
 .icon-btn:hover {
-    background: #ff7043;
+    background: #b93a0c;
     color: #fff;
 }
 
@@ -126,7 +126,7 @@
     margin-top: 2rem;
 }
 .learn-check-icon {
-    color: #ff7043;
+    color: #c2410c;
     background: #fff6ee;
     border-radius: 6px;
     width: 28px;
@@ -385,13 +385,13 @@
     padding: .5rem 1rem;
     border: 0;
     border-radius: 10px;
-    background: #ff7043;
+    background: #cf4512;
     color: #fff;
     font-weight: 700;
     box-shadow: 0 4px 12px rgba(255, 112, 67, .35);
 }
 .course-detail-mobile-enroll-cta .btn:hover,
-.course-detail-mobile-enroll-cta .btn:focus { background: #f15a29; color: #fff; }
+.course-detail-mobile-enroll-cta .btn:focus { background: #b93a0c; color: #fff; }
 .course-detail-mobile-enroll-cta .btn i { margin: 0 !important; }
 
 /* Course info list (instructor, lectures, duration, students, language): the site loads LTR Bootstrap,

@@ -13,8 +13,7 @@ class EnrollmentController extends Controller
 {
     public function index()
     {
-        $enrollments = Auth::user()->enrollments()->with('course')->paginate(20);
-        return view('enrollments.index', compact('enrollments'));
+        return redirect()->route('student.my-courses');
     }
 
     public function enroll(Request $request, Course $course)

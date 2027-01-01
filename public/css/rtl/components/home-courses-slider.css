@@ -1,11 +1,11 @@
 /* Home Courses Slider - Shared for Our Courses, Discounted, Live Meeting, Recent (RTL, BEM, vanilla) */
 .home-courses-slider {
-    --hcs-primary: #FF6A00;
-    --hcs-primary-dark: #E85F00;
+    --hcs-primary: #cf4512;
+    --hcs-primary-dark: #b93a0c;
     --hcs-bg: #F7F8FA;
     --hcs-card: #FFFFFF;
     --hcs-text: #111827;
-    --hcs-muted: #6B7280;
+    --hcs-muted: #5b6470;
     --hcs-border: #E5E7EB;
     --hcs-card-padding: 18px;
     --hcs-card-radius: 14px;
@@ -41,7 +41,7 @@
 .home-courses-slider__label {
     font-size: 0.8125rem;
     font-weight: 600;
-    color: var(--hcs-primary);
+    color: var(--hcs-primary-dark);
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
@@ -169,13 +169,13 @@
     font-size: 0.75rem;
     font-weight: 600;
     color: #fff;
-    background: #2ecc40;
+    background: #1b7a37;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
     z-index: 2;
 }
 
 .home-courses-slider__badge--featured {
-    background: #2ecc40;
+    background: #1b7a37;
 }
 
 .home-courses-slider__card-actions {

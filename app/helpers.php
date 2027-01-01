@@ -125,7 +125,8 @@ if (!function_exists('optimized_image_url')) {
         // Once the optimizer has produced the WebP, link the file directly so Apache serves it
         // (no PHP per image). Until then /img/opt generates it and negotiates the format.
         $cachedWebp = \App\Http\Controllers\ImageOptimizerController::publicCachePath($storagePath, $width, $height, true);
-        if (is_file(public_path($cachedWebp))) {
+        // filesize: an empty file left by a failed conversion must be generated again, not linked
+        if (is_file(public_path($cachedWebp)) && filesize(public_path($cachedWebp)) > 0) {
             return asset($cachedWebp);
         }
         $params = ['path' => $storagePath, 'w' => $width];

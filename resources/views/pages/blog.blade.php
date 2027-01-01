@@ -59,7 +59,7 @@
 
                         <!-- Search Box -->
                         <div class="card shadow-sm mt-4">
-                            <div class="card-header bg-info text-white">
+                            <div class="card-header bg-primary text-white">
                                 <h6 class="mb-0">
                                     <i class="fas fa-search me-2"></i>{{ custom_trans('Search Blogs', 'front') }}
                                 </h6>
@@ -70,9 +70,9 @@
                                         <input type="hidden" name="category" value="{{ request('category') }}">
                                     @endif
                                     <div class="input-group">
-                                        <input type="text" class="form-control" name="search"
+                                        <input type="text" class="form-control" name="search" aria-label="{{ custom_trans('Search blogs...', 'front') }}"
                                             placeholder="{{ custom_trans('Search blogs...', 'front') }}" value="{{ request('search') }}">
-                                        <button class="btn btn-outline-secondary" type="submit">
+                                        <button class="btn btn-outline-secondary" type="submit" aria-label="{{ custom_trans('Search', 'front') }}">
                                             <i class="fas fa-search"></i>
                                         </button>
                                     </div>

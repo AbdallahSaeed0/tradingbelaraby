@@ -339,7 +339,7 @@
                                             </div>
                                         </div>
 
-                                        <form id="addQuestionForm">
+                                        <div id="questionFormFields">
                                             <input type="hidden" id="questionType" name="question_type">
 
                                             <div class="row g-3">
@@ -504,7 +504,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                        </form>
+                                        </div>
                                     </div>
 
                                     <!-- Questions List -->
@@ -584,6 +584,8 @@
                 </div>
             </div>
         </form>
+        {{-- The question fields above belong to this form through their form="" attribute --}}
+        <form id="addQuestionForm"></form>
     </div>
 @endsection
 
@@ -980,6 +982,15 @@
             }
         }
 
+        // Attach the question fields (and options added later) to their own form, outside the quiz form
+        const questionFormFields = document.getElementById('questionFormFields');
+        function attachQuestionFields() {
+            questionFormFields.querySelectorAll('input:not([form]), select:not([form]), textarea:not([form]), button:not([form])')
+                .forEach(field => field.setAttribute('form', 'addQuestionForm'));
+        }
+        attachQuestionFields();
+        new MutationObserver(attachQuestionFields).observe(questionFormFields, { childList: true, subtree: true });
+
         // Handle question form submission
         document.getElementById('addQuestionForm').addEventListener('submit', function(e) {
             e.preventDefault();
@@ -988,7 +999,7 @@
             const formData = new FormData(form);
 
             // Show loading state
-            const submitBtn = form.querySelector('button[type="submit"]');
+            const submitBtn = document.querySelector('#questionFormFields button[type="submit"]');
             const originalText = submitBtn.innerHTML;
             submitBtn.innerHTML = `<i class="fa fa-spinner fa-spin me-2"></i>Adding...`;
             submitBtn.disabled = true;

@@ -32,7 +32,8 @@
                     <div class="d-flex align-items-start p-3">
                         <button class="btn me-3 qa-toggle-btn" type="button" data-bs-toggle="collapse"
                             data-bs-target="#qa{{ $question->id }}" aria-expanded="false"
-                            aria-controls="qa{{ $question->id }}">
+                            aria-controls="qa{{ $question->id }}"
+                            aria-label="{{ $question->question_title }}">
                             <div class="qa-toggle-icon">
                                 <i class="fa"></i>
                             </div>
@@ -59,7 +60,7 @@
                                         <span class="me-3">{{ $question->answer_content ? 1 : 0 }}
                                             {{ custom_trans('answers', 'front') }}</span>
                                         <button class="btn btn-outline-danger btn-sm" data-bs-toggle="modal"
-                                            data-bs-target="#reportModal">
+                                            data-bs-target="#reportModal" aria-label="{{ custom_trans('Report', 'front') }}">
                                             <i class="fa fa-flag"></i>
                                         </button>
                                     </div>

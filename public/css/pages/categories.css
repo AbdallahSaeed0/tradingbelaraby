@@ -12,7 +12,7 @@
   --cat-bg:        #f4f7fa;
   --cat-border:    #e4eaf0;
   --cat-text:      #1a2a36;
-  --cat-muted:     #6b7a8d;
+  --cat-muted:     #5a6878;
   --cat-radius:    14px;
   --cat-shadow-sm: 0 2px 8px rgba(23, 80, 107, .08);
   --cat-shadow-md: 0 6px 24px rgba(23, 80, 107, .12);
@@ -634,7 +634,7 @@
 }
 
 .cc-badge-featured {
-  background: linear-gradient(135deg, #f6a623, #f77f00);
+  background: linear-gradient(135deg, #c2410c, #b45309);
   color: #fff;
   box-shadow: 0 2px 8px rgba(247, 127, 0, .35);
 }
@@ -723,7 +723,7 @@
 }
 
 .cc-price-original {
-  color: #dc3545;
+  color: #b42332;
   font-size: .78rem;
   font-weight: 600;
   text-decoration: line-through;
@@ -847,13 +847,13 @@
 
 /* Site orange, same as the course page and home sliders */
 .cc-btn-primary {
-  background: #ff7043;
+  background: #cf4512;
   color: #fff;
   box-shadow: 0 3px 10px rgba(255, 112, 67, .3);
 }
 
 .cc-btn-primary:hover {
-  background: #f15a29;
+  background: #b93a0c;
   color: #fff;
   transform: translateY(-1px);
   box-shadow: 0 5px 16px rgba(241, 90, 41, .38);

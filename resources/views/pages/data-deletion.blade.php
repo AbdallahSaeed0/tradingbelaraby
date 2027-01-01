@@ -60,7 +60,7 @@
                     <!-- Back Button -->
                     <div class="text-center mt-4">
                         <a href="{{ route('home') }}" class="btn btn-primary px-5 py-2">
-                            <i class="fas fa-arrow-left me-2"></i>
+                            <i class="flip-rtl fas fa-arrow-left me-2"></i>
                             {{ custom_trans('back_to_home', 'front') }}
                         </a>
                     </div>

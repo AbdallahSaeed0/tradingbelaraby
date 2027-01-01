@@ -19,50 +19,8 @@ class QuestionsAnswersController extends Controller
      */
     public function index(Request $request, Course $course = null)
     {
-        $query = QuestionsAnswer::approved()->with(['user', 'course']);
-
-        if ($course) {
-            $query->where('course_id', $course->id);
-        }
-
-        // Category filter
-        if ($request->has('category') && $request->category) {
-            $query->where('category', $request->category);
-        }
-
-        // Search functionality
-        if ($request->has('search') && $request->search) {
-            $query->where(function($q) use ($request) {
-                $q->where('question', 'like', '%' . $request->search . '%')
-                  ->orWhere('answer', 'like', '%' . $request->search . '%');
-            });
-        }
-
-        // Sort options
-        $sortBy = $request->get('sort', 'latest');
-        switch ($sortBy) {
-            case 'votes':
-                $query->orderByDesc('votes');
-                break;
-            case 'views':
-                $query->orderByDesc('views');
-                break;
-            case 'oldest':
-                $query->orderBy('created_at');
-                break;
-            case 'latest':
-            default:
-                $query->orderByDesc('created_at');
-                break;
-        }
-
-        $questions = $query->paginate(10);
-
-        $categories = QuestionsAnswer::distinct('category')
-            ->whereNotNull('category')
-            ->pluck('category');
-
-        return view('qa.index', compact('questions', 'categories', 'course'));
+        // Questions are asked and answered inside each course; there is no separate Q&A page
+        return redirect()->route('student.my-courses');
     }
 
     /**
@@ -70,27 +28,8 @@ class QuestionsAnswersController extends Controller
      */
     public function show(QuestionsAnswer $question)
     {
-        if ($question->status !== 'approved') {
-            abort(404, 'Question not found');
-        }
-
-        $question->load(['user', 'course']);
-
-        // Increment view count
-        $question->increment('views');
-
-        // Get related questions
-        $relatedQuestions = QuestionsAnswer::approved()
-            ->where('course_id', $question->course_id)
-            ->where('id', '!=', $question->id)
-            ->where(function($query) use ($question) {
-                $query->where('category', $question->category)
-                      ->orWhere('question', 'like', '%' . substr($question->question, 0, 50) . '%');
-            })
-            ->limit(5)
-            ->get();
-
-        return view('qa.show', compact('question', 'relatedQuestions'));
+        // Questions are asked and answered inside each course; there is no separate Q&A page
+        return redirect()->route('student.my-courses');
     }
 
     /**
@@ -98,22 +37,8 @@ class QuestionsAnswersController extends Controller
      */
     public function create(Course $course = null)
     {
-        $user = Auth::user();
-        if (!$user) {
-            return redirect()->route('login')->with('error', 'Please login to ask questions.');
-        }
-
-        $courses = Course::published()->get();
-        $categories = [
-            'general' => 'General',
-            'technical' => 'Technical',
-            'assignment' => 'Assignment Help',
-            'schedule' => 'Schedule & Deadlines',
-            'content' => 'Course Content',
-            'other' => 'Other'
-        ];
-
-        return view('qa.create', compact('course', 'courses', 'categories'));
+        // Questions are asked and answered inside each course; there is no separate Q&A page
+        return redirect()->route('student.my-courses');
     }
 
     /**

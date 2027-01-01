@@ -137,7 +137,7 @@
 }
 
 .search-container .search-input::placeholder {
-    color: #9ca3af;
+    color: #64748b;
     font-size: 0.85rem;
 }
 
@@ -269,7 +269,7 @@
 .category-title a:hover,
 .instructor-section .course-title a:hover,
 .course-instructor h4 a:hover {
-    color: #f15a29 !important;
+    color: #c2410c !important;
     transform: translateX(2px);
 }
 
@@ -403,7 +403,7 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: #94a3b8;
+    color: #64748b;
     margin: 0 0 0.5rem;
 }
 
@@ -505,7 +505,7 @@ a.mobile-offcanvas-link:focus-visible {
 
 .mobile-offcanvas-chevron {
     font-size: 0.75rem;
-    color: #94a3b8;
+    color: #64748b;
     transition: transform 0.25s ease, color 0.2s ease;
     flex-shrink: 0;
 }

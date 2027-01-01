@@ -64,11 +64,11 @@
                         <!-- Navigation Buttons -->
                         <div class="quiz-navigation d-flex justify-content-between align-items-center">
                             <button class="btn btn-outline-secondary px-4 py-2 fw-bold d-none-initially" id="prevBtn">
-                                <i class="fa fa-arrow-left me-2"></i>{{ custom_trans('Previous', 'front') }}
+                                <i class="flip-rtl fa fa-arrow-left me-2"></i>{{ custom_trans('Previous', 'front') }}
                             </button>
                             <div class="flex-grow-1"></div>
                             <button class="btn btn-orange px-4 py-2 fw-bold" id="nextBtn">
-                                {{ custom_trans('Next', 'front') }}<i class="fa fa-arrow-right ms-2"></i>
+                                {{ custom_trans('Next', 'front') }}<i class="flip-rtl fa fa-arrow-right ms-2"></i>
                             </button>
                         </div>
                     </div>
@@ -282,7 +282,7 @@
             if (currentQuestion === quizData.length - 1) {
                 nextBtn.innerHTML = '{{ custom_trans('Finish Quiz', 'front') }}<i class="fa fa-check ms-2"></i>';
             } else {
-                nextBtn.innerHTML = '{{ custom_trans('Next', 'front') }}<i class="fa fa-arrow-right ms-2"></i>';
+                nextBtn.innerHTML = '{{ custom_trans('Next', 'front') }}<i class="flip-rtl fa fa-arrow-right ms-2"></i>';
             }
         }
 

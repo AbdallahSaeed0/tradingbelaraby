@@ -38,7 +38,8 @@
             {{ !empty($autofocus) ? 'autofocus' : '' }}
             @if (!empty($placeholder)) placeholder="{{ $placeholder }}" @endif
             class="form-control {{ $inputClass }} @error($name) is-invalid @enderror"
-            inputmode="tel" maxlength="20" autocomplete="tel">
+            inputmode="tel" maxlength="20" autocomplete="tel"
+            @if (!empty($placeholder)) aria-label="{{ $placeholder }}" @endif>
     </div>
     <input type="hidden" data-name="{{ $name }}" id="{{ $id }}_full" value="{{ $value }}">
     <div class="invalid-feedback d-block" id="{{ $id }}-error">@error($name){{ $message }}@enderror</div>

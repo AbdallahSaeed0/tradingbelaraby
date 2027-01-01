@@ -365,7 +365,7 @@
         .profile-form-actions { display: flex; justify-content: flex-end; margin-top: 1.25rem; }
         .profile-btn {
             display: inline-flex; align-items: center; gap: .5rem; padding: .7rem 1.4rem; border: 0; border-radius: 10px;
-            background: #ff7043; color: #fff; font-weight: 700; transition: background-color .2s ease;
+            background: #cf4512; color: #fff; font-weight: 700; transition: background-color .2s ease;
         }
         .profile-btn:hover { background: #156481; color: #fff; }
         .profile-btn.is-dark { background: #156481; }

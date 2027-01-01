@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="container py-5 max-w-520">
-        <h2 class="text-center mb-4">{{ custom_trans('Set New Password', 'front') }}</h2>
+        <h1 class="h2 text-center mb-4">{{ custom_trans('Set New Password', 'front') }}</h1>
 
         @if ($errors->any())
             <div class="alert alert-danger alert-dismissible fade show" role="alert">

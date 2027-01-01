@@ -81,7 +81,7 @@
 }
 
 .bg-gradient-primary {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #1c6a8a 0%, #0f4257 100%);
 }
 
 /* Display Utilities */
@@ -440,7 +440,7 @@ a.site-pager-btn:hover { border-color: #156481; color: #156481; background: #f1f
     box-shadow: 0 6px 14px rgba(21, 100, 129, .25);
 }
 .site-pager-btn.is-disabled { opacity: .4; }
-.site-pager-gap { padding: 0 .2rem; color: #94a3b8; font-weight: 700; }
+.site-pager-gap { padding: 0 .2rem; color: #64748b; font-weight: 700; }
 [dir="rtl"] .site-pager-arrow { transform: scaleX(-1); }
 @media (max-width: 575.98px) {
     .site-pager-btn { min-width: 36px; height: 36px; border-radius: 8px; font-size: .9rem; }

@@ -257,7 +257,7 @@
     align-items: center;
     gap: 0.4rem;
     font-size: 0.8rem;
-    color: #94a3b8;
+    color: #64748b;
 }
 
 .my-course-card__instructor i {
@@ -306,7 +306,7 @@
 
 .my-course-card__progress-sub {
     font-size: 0.72rem;
-    color: #94a3b8;
+    color: #64748b;
 }
 
 /* Stats grid */
@@ -330,7 +330,7 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.03em;
-    color: #94a3b8;
+    color: #64748b;
     margin-bottom: 0.2rem;
 }
 
@@ -413,7 +413,7 @@
 
 .my-course-card__btn--disabled {
     background: #e2e8f0;
-    color: #94a3b8;
+    color: #64748b;
     cursor: not-allowed;
     flex: 1;
     max-width: 55%;

@@ -22,7 +22,7 @@
 
 /* Header */
 .notification-dropdown .dropdown-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #1c6a8a 0%, #0f4257 100%);
     border-radius: 0;
     border-bottom: none;
     padding: 14px 16px;
@@ -129,7 +129,7 @@
 }
 
 /* Icon color variants */
-.notif-icon--primary { background: #ede9fe; color: #7c3aed; }
+.notif-icon--primary { background: #e3f0f5; color: #17506b; }
 .notif-icon--danger  { background: #fee2e2; color: #dc2626; }
 .notif-icon--warning { background: #fef9c3; color: #ca8a04; }
 .notif-icon--success { background: #dcfce7; color: #16a34a; }
@@ -166,7 +166,7 @@
 
 .notification-time {
     font-size: 0.72rem;
-    color: #9ca3af;
+    color: #64748b;
     display: flex;
     align-items: center;
     gap: 4px;
@@ -177,7 +177,7 @@
     width: 8px;
     height: 8px;
     min-width: 8px;
-    background: #7c3aed;
+    background: #17506b;
     border-radius: 50%;
     margin-top: 5px;
     flex-shrink: 0;
@@ -203,7 +203,7 @@
 }
 
 .notification-empty small {
-    color: #9ca3af;
+    color: #64748b;
 }
 
 /* Footer */
@@ -216,7 +216,7 @@
 .notification-footer a {
     font-size: 0.84rem;
     font-weight: 600;
-    color: #7c3aed;
+    color: #17506b;
     text-decoration: none;
     display: inline-flex;
     align-items: center;

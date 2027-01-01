@@ -20,8 +20,8 @@
             <td>{{ $user->phone ?? '-' }}</td>
             <td>{{ $user->created_at->diffForHumans() }}</td>
             <td>
-                <form action="{{ route('admin.users.active', $user) }}" method="POST" class="d-inline">
-                    @csrf @method('PUT')
+                <form action="{{ route('admin.users.toggle-active', $user) }}" method="POST" class="d-inline">
+                    @csrf
                     <button
                         class="btn btn-sm {{ $user->is_active ? 'btn-success' : 'btn-secondary' }}">{{ $user->is_active ? 'Active' : 'Inactive' }}</button>
                 </form>

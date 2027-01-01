@@ -19,71 +19,8 @@ class ProgressController extends Controller
      */
     public function overview()
     {
-        $user = Auth::user();
-        if (!$user) {
-            return response()->json(['error' => 'Unauthorized'], 401);
-        }
-
-        // Get all courses user has activity in
-        $courseIds = LectureCompletion::where('user_id', $user->id)
-            ->with('lecture.section.course')
-            ->get()
-            ->pluck('lecture.section.course.id')
-            ->unique();
-
-        $courses = Course::whereIn('id', $courseIds)->with(['sections.lectures'])->get();
-
-        $overallStats = [
-            'enrolled_courses' => $courses->count(),
-            'completed_courses' => 0,
-            'total_lectures' => 0,
-            'completed_lectures' => 0,
-            'total_quizzes' => 0,
-            'passed_quizzes' => 0,
-            'total_homework' => 0,
-            'submitted_homework' => 0,
-            'live_classes_attended' => LiveClassRegistration::where('user_id', $user->id)
-                ->where('status', 'attended')->count(),
-        ];
-
-        foreach ($courses as $course) {
-            $totalLectures = $course->sections->sum(function($section) {
-                return $section->lectures->count();
-            });
-
-            $completedLectures = LectureCompletion::where('user_id', $user->id)
-                ->whereIn('lecture_id',
-                    $course->sections->flatMap(function($section) {
-                        return $section->lectures->pluck('id');
-                    })
-                )
-                ->where('is_completed', true)
-                ->count();
-
-            $overallStats['total_lectures'] += $totalLectures;
-            $overallStats['completed_lectures'] += $completedLectures;
-
-            // Check if course is completed (all lectures done)
-            if ($totalLectures > 0 && $completedLectures >= $totalLectures) {
-                $overallStats['completed_courses']++;
-            }
-        }
-
-        // Quiz statistics
-        $quizAttempts = QuizAttempt::where('user_id', $user->id)
-            ->where('status', 'completed')
-            ->get();
-
-        $overallStats['total_quizzes'] = $quizAttempts->pluck('quiz_id')->unique()->count();
-        $overallStats['passed_quizzes'] = $quizAttempts->where('passed', true)
-            ->pluck('quiz_id')->unique()->count();
-
-        // Homework statistics
-        $homeworkSubmissions = HomeworkSubmission::where('user_id', $user->id)->get();
-        $overallStats['total_homework'] = $homeworkSubmissions->pluck('homework_id')->unique()->count();
-        $overallStats['submitted_homework'] = $homeworkSubmissions->count();
-
-        return response()->json($overallStats);
+        // Progress of every course is shown in My Courses
+        return redirect()->route('student.my-courses');
     }
 
     /**

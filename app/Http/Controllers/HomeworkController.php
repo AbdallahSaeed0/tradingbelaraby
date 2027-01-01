@@ -17,25 +17,12 @@ class HomeworkController extends Controller
      */
     public function show(Homework $homework)
     {
-        $user = Auth::user();
-        if (!$user) {
-            return redirect()->route('login')->with('error', 'Please login to view homework.');
-        }
+        // Homework is read and submitted in the course page; there is no separate page for it
+        $enrolled = Auth::user()->enrollments()->accessible()->where('course_id', $homework->course_id)->exists();
 
-        $homework->load(['course', 'submissions' => function($query) use ($user) {
-            $query->where('user_id', $user->id)->orderBy('created_at', 'desc');
-        }]);
-
-        $userSubmission = $homework->submissions->first();
-        $canSubmit = $homework->isSubmissionAllowed();
-
-        // Check if user can resubmit
-        $canResubmit = false;
-        if ($userSubmission && $homework->allow_resubmission) {
-            $canResubmit = $userSubmission->status !== 'graded' || $homework->due_date > now();
-        }
-
-        return view('homework.show', compact('homework', 'userSubmission', 'canSubmit', 'canResubmit'));
+        return $enrolled
+            ? redirect()->route('courses.learn', ['course' => $homework->course_id, 'tab' => 'homework'])
+            : redirect()->route('courses.show', $homework->course_id);
     }
 
     /**
@@ -43,26 +30,7 @@ class HomeworkController extends Controller
      */
     public function create(Homework $homework)
     {
-        $user = Auth::user();
-        if (!$user) {
-            return redirect()->route('login')->with('error', 'Please login to submit homework.');
-        }
-
-        if (!$homework->isSubmissionAllowed()) {
-            return redirect()->route('homework.show', $homework)
-                ->with('error', 'Submission is not allowed for this homework.');
-        }
-
-        $existingSubmission = HomeworkSubmission::where('user_id', $user->id)
-            ->where('homework_id', $homework->id)
-            ->first();
-
-        if ($existingSubmission && !$homework->allow_resubmission) {
-            return redirect()->route('homework.show', $homework)
-                ->with('error', 'You have already submitted this homework.');
-        }
-
-        return view('homework.create', compact('homework', 'existingSubmission'));
+        return redirect()->route('homework.show', $homework);
     }
 
     /**
@@ -178,8 +146,8 @@ class HomeworkController extends Controller
             return redirect()->route('login');
         }
 
-        // Get all homework assignments (you might want to filter by enrolled courses)
         $homeworks = Homework::published()
+            ->whereIn('course_id', $user->enrollments()->accessible()->select('course_id'))
             ->with(['course', 'submissions' => function($query) use ($user) {
                 $query->where('user_id', $user->id);
             }])

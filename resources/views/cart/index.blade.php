@@ -169,7 +169,7 @@
                         <!-- Continue Shopping -->
                         <div class="text-center mt-4">
                             <a href="{{ route('categories.index') }}" class="btn btn-outline-primary btn-lg">
-                                <i class="fas fa-arrow-left me-2"></i>{{ custom_trans('continue_shopping', 'front') }}
+                                <i class="flip-rtl fas fa-arrow-left me-2"></i>{{ custom_trans('continue_shopping', 'front') }}
                             </a>
                         </div>
                     </div>
@@ -250,7 +250,7 @@
                                     </div>
                                 @endif
                                 <div class="input-group mb-3 {{ !empty($appliedCoupon) ? 'd-none' : '' }}" id="couponInputGroup">
-                                    <input type="text" class="form-control form-control-lg" id="couponCode"
+                                    <input type="text" class="form-control form-control-lg" id="couponCode" aria-label="{{ custom_trans('enter_coupon_code', 'front') }}"
                                         placeholder="{{ custom_trans('enter_coupon_code', 'front') }}"
                                         value="{{ !empty($appliedCoupon) ? $appliedCoupon->code : '' }}">
                                     <button class="btn btn-warning fw-semibold" type="button" id="applyCoupon">
@@ -333,7 +333,7 @@
     <style>
         /* Cart Hero Section */
         .cart-hero-section {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #1c6a8a 0%, #0f4257 100%);
             min-height: 300px;
         }
         
@@ -377,7 +377,7 @@
         .cart-item-ribbon {
             width: 100px;
             height: 100px;
-            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            background: linear-gradient(135deg, rgba(23, 80, 107, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
             transform: rotate(45deg) translate(50%, -50%);
         }
         

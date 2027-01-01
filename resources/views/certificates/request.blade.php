@@ -69,7 +69,7 @@
 
                             <div class="d-flex justify-content-between">
                                 <a href="{{ route('courses.learn', $course->id) }}" class="btn btn-secondary">
-                                    <i class="fas fa-arrow-left me-2"></i>
+                                    <i class="flip-rtl fas fa-arrow-left me-2"></i>
                                     {{ custom_trans('Back to Course', 'front') }}
                                 </a>
                                 <button type="submit" class="btn btn-primary btn-lg">

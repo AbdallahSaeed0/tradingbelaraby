@@ -1,0 +1,69 @@
+/* Dashboard-wide fixes, loaded last */
+
+/* Cyan and yellow outline buttons: readable text, same border colour */
+.btn-outline-info { color: #087990; border-color: #0aa2c0; }
+.btn-outline-warning { color: #8a5a00; border-color: #cc9a06; }
+.btn-outline-info:hover, .btn-outline-warning:hover { color: #212529; }
+.btn .fa, .btn .fas, .btn .far, .btn .fab,
+.badge .fa, .badge .fas, .badge .far, .badge .fab { color: inherit !important; }
+.btn-outline-success { color: #146c43; border-color: #198754; }
+.btn-outline-success:hover { color: #fff; }
+main .text-success { color: #146c43 !important; }
+main .admin-mobile-card__thumb { color: #fff !important; }
+main .text-warning { color: #8a5a00 !important; }
+main .text-info { color: #087990 !important; }
+[data-theme="dark"] .btn-outline-info { color: #6edff6; }
+[data-theme="dark"] .btn-outline-warning { color: #ffda6a; }
+[data-theme="dark"] .btn-outline-primary { color: #8bb9fe; border-color: #6ea8fe; }
+[data-theme="dark"] .btn-outline-success { color: #75b798; }
+[data-theme="dark"] .btn-outline-danger { color: #ea868f; }
+[data-theme="dark"] .btn-outline-primary:hover,
+[data-theme="dark"] .btn-outline-success:hover,
+[data-theme="dark"] .btn-outline-danger:hover,
+[data-theme="dark"] .btn-check:checked + .btn { color: #fff; }
+[data-theme="dark"] .btn-outline-info:hover,
+[data-theme="dark"] .btn-outline-warning:hover { color: #212529; }
+[data-theme="dark"] main .text-primary { color: #8bb9fe !important; }
+[data-theme="dark"] main .text-success { color: #75b798 !important; }
+[data-theme="dark"] main .text-danger { color: #ea868f !important; }
+[data-theme="dark"] main .text-info { color: #6edff6 !important; }
+[data-theme="dark"] main .text-warning { color: #ffda6a !important; }
+
+/* Section cards: no pink/purple corners around the white body */
+.content-card, .main-content-card { background: var(--admin-card-bg) !important; border: 1px solid var(--admin-border) !important; }
+
+/* Notification counter was cut by the top edge of the bar */
+.admin-top-navbar .nav-link .badge { top: 6px !important; }
+
+#adminSidebar .list-group-item.sidebar-section-header { font-size: .75rem; }
+
+/* Keyboard focus */
+a:focus-visible, button:focus-visible, .form-check-input:focus-visible { outline: 3px solid var(--admin-active-text); outline-offset: 2px; }
+
+/* Page titles keep their padding on phones; filter and bulk rows wrap instead of widening the page */
+@media (max-width: 767.98px) {
+    .page-title-box { padding-inline: 1rem !important; }
+    main .card .d-flex.gap-2 { flex-wrap: wrap; }
+    main canvas { max-width: 100%; }
+    main .row > [class*="col"] { min-width: 0; }
+    main .btn-sm { min-height: 38px; min-width: 38px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* White initials/icons on the blue square of the phone cards */
+html body main .admin-mobile-card .admin-mobile-card__thumb--placeholder:is(div, span, a),
+html body main .admin-mobile-card .admin-mobile-card__thumb--icon:is(div, span, a),
+html body main .admin-mobile-card .admin-mobile-card__thumb--placeholder i,
+html body main .admin-mobile-card .admin-mobile-card__thumb--icon i { color: #fff !important; }
+
+/* Dark mode: white text needs a deeper blue, blue text a lighter one */
+[data-theme="dark"] { --primary: #2563eb; --admin-active-text: #8bb4ff; }
+[data-theme="dark"] .btn-primary { background-color: #2563eb; border-color: #2563eb; }
+[data-theme="dark"] .breadcrumb a { color: #8bb4ff !important; }
+[data-theme="dark"] .btn-outline-primary.active { color: #fff !important; background-color: #2563eb; }
+[data-theme="dark"] { --admin-text-muted: #b4b8c0; }
+[data-theme="dark"] .db-stat-sub { color: #4ade80; }
+[data-theme="dark"] .db-badge-secondary { color: #c3c8d0; }

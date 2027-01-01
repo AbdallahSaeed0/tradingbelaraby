@@ -99,11 +99,11 @@
                             <div class="input-group">
                                 <span class="input-group-text"><i class="fas fa-search"></i></span>
                                 <input type="text" class="form-control" name="search"
-                                    placeholder="{{ custom_trans('Search your courses...', 'front') }}" value="{{ request('search') }}" id="searchInput">
+                                    placeholder="{{ custom_trans('Search your courses...', 'front') }}" aria-label="{{ custom_trans('Search your courses...', 'front') }}" value="{{ request('search') }}" id="searchInput">
                             </div>
                         </div>
                         <div class="col-md-3">
-                            <select class="form-select" name="status" id="statusFilter">
+                            <select class="form-select" name="status" id="statusFilter" aria-label="{{ custom_trans('All Status', 'front') }}">
                                 <option value="">{{ custom_trans('All Status', 'front') }}</option>
                                 <option value="enrolled" {{ request('status') == 'enrolled' ? 'selected' : '' }}>{{ custom_trans('In Progress', 'front') }}
                                 </option>
@@ -114,7 +114,7 @@
                             </select>
                         </div>
                         <div class="col-md-3">
-                            <select class="form-select" name="sort" id="sortFilter">
+                            <select class="form-select" name="sort" id="sortFilter" aria-label="{{ custom_trans('Sort By', 'front') }}">
                                 <option value="latest" {{ request('sort') == 'latest' ? 'selected' : '' }}>{{ custom_trans('Latest First', 'front') }}
                                 </option>
                                 <option value="oldest" {{ request('sort') == 'oldest' ? 'selected' : '' }}>{{ custom_trans('Oldest First', 'front') }}
@@ -132,7 +132,7 @@
                                 <button type="submit" class="btn btn-primary">
                                     <i class="fas fa-filter me-1"></i>{{ custom_trans('Filter', 'front') }}
                                 </button>
-                                <a href="{{ route('student.my-courses') }}" class="btn btn-outline-secondary">
+                                <a href="{{ route('student.my-courses') }}" class="btn btn-outline-secondary" aria-label="{{ custom_trans('Clear All', 'front') }}">
                                     <i class="fas fa-refresh"></i>
                                 </a>
                             </div>

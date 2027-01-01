@@ -90,14 +90,14 @@
                         <div class="row g-3 mb-3">
                             <div class="col-md-4">
                                 <div class="input-group">
-                                    <input type="text" name="name" class="form-control rounded-3" placeholder="{{ custom_trans('name', 'front') }}"
+                                    <input type="text" name="name" class="form-control rounded-3" aria-label="{{ custom_trans('name', 'front') }}" placeholder="{{ custom_trans('name', 'front') }}"
                                         required>
                                     <span class="input-group-text bg-white"><i class="fa fa-user"></i></span>
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="input-group">
-                                    <input type="email" name="email" class="form-control rounded-3" placeholder="{{ custom_trans('Email', 'front') }}"
+                                    <input type="email" name="email" class="form-control rounded-3" aria-label="{{ custom_trans('Email', 'front') }}" placeholder="{{ custom_trans('Email', 'front') }}"
                                         required>
                                     <span class="input-group-text bg-white"><i class="fa fa-envelope"></i></span>
                                 </div>
@@ -111,13 +111,13 @@
                             {{-- Subject and message in the same grid row as the fields above, so all edges line up --}}
                             <div class="col-12">
                                 <div class="input-group">
-                                    <input type="text" name="subject" class="form-control rounded-3" placeholder="{{ custom_trans('Subject', 'front') }}"
+                                    <input type="text" name="subject" class="form-control rounded-3" aria-label="{{ custom_trans('Subject', 'front') }}" placeholder="{{ custom_trans('Subject', 'front') }}"
                                         required>
                                     <span class="input-group-text bg-white"><i class="fa fa-tag"></i></span>
                                 </div>
                             </div>
                             <div class="col-12 mb-2">
-                                <textarea name="message" class="form-control rounded-3" rows="5" placeholder="{{ custom_trans('Your Message', 'front') }}" required></textarea>
+                                <textarea name="message" class="form-control rounded-3" rows="5" aria-label="{{ custom_trans('Your Message', 'front') }}" placeholder="{{ custom_trans('Your Message', 'front') }}" required></textarea>
                             </div>
                         </div>
                         <div class="text-center">

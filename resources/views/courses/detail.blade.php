@@ -553,7 +553,7 @@
                                 <div class="btn-group share-dropdown">
                                     <button class="icon-btn share-btn" type="button" data-bs-toggle="dropdown"
                                         aria-expanded="false" data-share-url="{{ url()->current() }}"
-                                        data-share-title="{{ $course->localized_name }}">
+                                        data-share-title="{{ $course->localized_name }}" aria-label="{{ custom_trans('Share', 'front') }}">
                                         <i class="fa fa-share-alt"></i>
                                     </button>
                                     <ul class="dropdown-menu dropdown-menu-end shadow-sm">
@@ -598,13 +598,13 @@
                                 </div>
                                 @auth
                                     <!-- Wishlist Button -->
-                                    <button class="icon-btn wishlist-btn" data-course-id="{{ $course->id }}"
+                                    <button class="icon-btn wishlist-btn" aria-label="{{ custom_trans('wishlist', 'front') }}" data-course-id="{{ $course->id }}"
                                         data-in-wishlist="{{ auth()->user()->hasInWishlist($course) ? 'true' : 'false' }}">
                                         <i
                                             class="fa fa-heart {{ auth()->user()->hasInWishlist($course) ? 'text-danger' : '' }}"></i>
                                     </button>
                                 @else
-                                    <button class="icon-btn" onclick="window.location.href='{{ route('login', 'front') }}'">
+                                    <button class="icon-btn" aria-label="{{ custom_trans('wishlist', 'front') }}" onclick="window.location.href='{{ route('login', 'front') }}'">
                                         <i class="fa fa-heart"></i>
                                     </button>
                                 @endauth

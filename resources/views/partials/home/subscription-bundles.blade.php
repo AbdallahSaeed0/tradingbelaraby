@@ -89,15 +89,15 @@
 
                                     <div class="course-hover-icons">
                                         @auth
-                                            <button class="icon-btn bundle-wishlist-btn" data-bundle-id="{{ $item->id }}">
+                                            <button class="icon-btn bundle-wishlist-btn" data-bundle-id="{{ $item->id }}" aria-label="{{ custom_trans('Wishlist', 'front') }}">
                                                 <i class="fas fa-heart"></i>
                                             </button>
                                         @else
-                                            <button class="icon-btn" onclick="window.location.href='{{ route('login', 'front') }}'">
+                                            <button class="icon-btn" aria-label="{{ custom_trans('Wishlist', 'front') }}" onclick="window.location.href='{{ route('login', 'front') }}'">
                                                 <i class="fas fa-heart"></i>
                                         </button>
                                         @endauth
-                                        <button class="icon-btn">
+                                        <button type="button" class="icon-btn" aria-label="{{ custom_trans('Notify', 'front') }}">
                                             <i class="fa-regular fa-bell"></i>
                                         </button>
                                     </div>

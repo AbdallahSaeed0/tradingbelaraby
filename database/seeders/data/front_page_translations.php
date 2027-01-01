@@ -3399,4 +3399,80 @@ return [
         'en' => 'No instructors yet',
         'ar' => 'لا يوجد مدربون حتى الآن',
     ],
+    'Student Dashboard' => [
+        'en' => 'Student Dashboard',
+        'ar' => 'لوحة الطالب',
+    ],
+    'Welcome back' => [
+        'en' => 'Welcome back',
+        'ar' => 'أهلاً بعودتك',
+    ],
+    'Continue your learning journey and track your progress' => [
+        'en' => 'Continue your learning journey and track your progress',
+        'ar' => 'أكمل رحلتك التعليمية وتابع تقدمك',
+    ],
+    'View My Courses' => [
+        'en' => 'View My Courses',
+        'ar' => 'عرض دوراتي',
+    ],
+    'View All Courses' => [
+        'en' => 'View All Courses',
+        'ar' => 'عرض كل الدورات',
+    ],
+    'No courses enrolled yet' => [
+        'en' => 'No courses enrolled yet',
+        'ar' => 'لم تشترك في أي دورة بعد',
+    ],
+    'Start your learning journey by enrolling in courses' => [
+        'en' => 'Start your learning journey by enrolling in courses',
+        'ar' => 'ابدأ رحلتك التعليمية بالاشتراك في إحدى الدورات',
+    ],
+    'No recent activity' => [
+        'en' => 'No recent activity',
+        'ar' => 'لا يوجد نشاط حديث',
+    ],
+    'Quick Actions' => [
+        'en' => 'Quick Actions',
+        'ar' => 'إجراءات سريعة',
+    ],
+    'Find New Courses' => [
+        'en' => 'Find New Courses',
+        'ar' => 'ابحث عن دورات جديدة',
+    ],
+    'My Wishlist' => [
+        'en' => 'My Wishlist',
+        'ar' => 'قائمة أمنياتي',
+    ],
+    'Not submitted' => [
+        'en' => 'Not submitted',
+        'ar' => 'لم يُسلَّم بعد',
+    ],
+    'Open' => [
+        'en' => 'Open',
+        'ar' => 'فتح',
+    ],
+    'No homework yet' => [
+        'en' => 'No homework yet',
+        'ar' => 'لا توجد واجبات حتى الآن',
+    ],
+    'Scheduled' => [
+        'en' => 'Scheduled',
+        'ar' => 'مجدولة',
+    ],
+    'Live now' => [
+        'en' => 'Live now',
+        'ar' => 'مباشر الآن',
+    ],
+    'No live classes yet' => [
+        'en' => 'No live classes yet',
+        'ar' => 'لا توجد جلسات مباشرة حتى الآن',
+    ],
+    'Report' => [
+        'en' => 'Report',
+        'ar' => 'إبلاغ',
+    ],
+    'Search' => [
+        'en' => 'Search',
+        'ar' => 'بحث',
+    ],
 ];

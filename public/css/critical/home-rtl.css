@@ -268,7 +268,7 @@ button, select { text-transform: none; }
 .swiper .swiper-notification { position: absolute; left: 0px; top: 0px; pointer-events: none; opacity: 0; z-index: -1000; }
 .swiper-fade .swiper-slide { pointer-events: none; transition-property: opacity; }
 .swiper-fade .swiper-slide-active { pointer-events: auto; }
-:root { --cat-primary: #17506b; --cat-accent: #ff7043; --cat-success: #28a745; --cat-warning: #ffc107; --cat-surface: #ffffff; --cat-bg: #f4f7fa; --cat-border: #e4eaf0; --cat-text: #1a2a36; --cat-muted: #6b7a8d; --cat-radius: 14px; --cat-shadow-sm: 0 2px 8px rgba(23, 80, 107, .08); --cat-shadow-md: 0 6px 24px rgba(23, 80, 107, .12); --cat-shadow-lg: 0 16px 48px rgba(23, 80, 107, .18); --cat-transition: all .3s cubic-bezier(.4, 0, .2, 1); }
+:root { --cat-primary: #17506b; --cat-accent: #ff7043; --cat-success: #28a745; --cat-warning: #ffc107; --cat-surface: #ffffff; --cat-bg: #f4f7fa; --cat-border: #e4eaf0; --cat-text: #1a2a36; --cat-muted: #5a6878; --cat-radius: 14px; --cat-shadow-sm: 0 2px 8px rgba(23, 80, 107, .08); --cat-shadow-md: 0 6px 24px rgba(23, 80, 107, .12); --cat-shadow-lg: 0 16px 48px rgba(23, 80, 107, .18); --cat-transition: all .3s cubic-bezier(.4, 0, .2, 1); }
 @keyframes bannerFadeUp { 
   0% { opacity: 0; transform: translateY(24px); }
   100% { opacity: 1; transform: translateY(0px); }
@@ -426,7 +426,7 @@ a.mobile-offcanvas-link:focus, a.mobile-offcanvas-link:focus-visible { outline: 
 .language-switcher .btn { pointer-events: auto; cursor: pointer; }
 [dir="rtl"] .language-switcher .dropdown-menu { inset-inline: auto 0px; }
 .newsletter-btn { transition: background-color .2s, border-color .2s, color .2s; }
-.newsletter-section .newsletter-btn:hover, .newsletter-section .newsletter-btn:focus-visible, .newsletter-section .newsletter-btn:active { background-color: #f15a29 !important; border-color: #f15a29 !important; color: #fff !important; transform: none; box-shadow: none; }
+.newsletter-section .newsletter-btn:hover, .newsletter-section .newsletter-btn:focus-visible, .newsletter-section .newsletter-btn:active { background-color: #b93a0c !important; border-color: #cf4512 !important; color: #fff !important; transform: none; box-shadow: none; }
 @keyframes slideDown { 
   0% { opacity: 0; transform: translateY(-10px); }
   100% { opacity: 1; transform: translateY(0px); }

@@ -81,7 +81,7 @@
                                 <a href="{{ route('categories.show', $category) }}" class="btn btn-outline-primary">
                                     {{ custom_trans('View All', 'front') }} {{ $category->localized_name }}
                                     {{ custom_trans('Courses', 'front') }}
-                                    <i class="fas fa-arrow-right ms-2"></i>
+                                    <i class="flip-rtl fas fa-arrow-right ms-2"></i>
                                 </a>
                             </div>
                         @else
@@ -100,7 +100,7 @@
                 <div class="text-center mt-5">
                     <a href="{{ route('categories.index') }}" class="btn btn-primary btn-lg">
                         {{ custom_trans('View All Categories', 'front') }}
-                        <i class="fas fa-arrow-right ms-2"></i>
+                        <i class="flip-rtl fas fa-arrow-right ms-2"></i>
                     </a>
                 </div>
             @endif

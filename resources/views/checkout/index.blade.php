@@ -429,7 +429,7 @@
                                                     class="fa fa-ticket-alt me-1"></i>{{ custom_trans('Have a coupon code?', 'front') }}
                                             </label>
                                             <div class="input-group">
-                                                <input type="text" class="form-control" id="coupon_code"
+                                                <input type="text" class="form-control" id="coupon_code" aria-label="{{ custom_trans('Enter coupon code', 'front') }}"
                                                     placeholder="{{ custom_trans('Enter coupon code', 'front') }}"
                                                     style="text-transform: uppercase;">
                                                 <button type="button" class="btn btn-primary apply-coupon-btn">
@@ -518,7 +518,7 @@
     <style>
         /* Checkout Hero Section */
         .checkout-hero-section {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #1c6a8a 0%, #0f4257 100%);
             min-height: 350px;
         }
 
@@ -570,7 +570,7 @@
 
         .step-item.active .step-icon {
             background: white;
-            color: #667eea;
+            color: #1c6a8a;
             box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
             animation: pulse 2s ease-in-out infinite;
         }
@@ -719,8 +719,8 @@
 
         /* Form Inputs */
         .form-control:focus {
-            border-color: #667eea;
-            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+            border-color: #1c6a8a;
+            box-shadow: 0 0 0 0.2rem rgba(23, 80, 107, 0.25);
         }
 
         /* Responsive */

@@ -5,16 +5,16 @@
                 <div class="course-content-media-wrap position-relative">
                     <img src="{{ $course->image_url }}" alt="{{ $course->localized_name }}"
                         class="img-fluid rounded-3 course-content-media-img cursor-pointer">
-                    <button
+                    <button type="button" aria-label="{{ custom_trans('Play', 'front') }}"
                         class="btn btn-orange course-content-play-btn position-absolute top-50 start-50 translate-middle play-btn-circle">
                         <i class="fa fa-play fa-lg"></i>
                     </button>
                 </div>
             </div>
             <div class="col-md-7">
-                <h2 class="fw-bold mb-2" @if (\App\Helpers\TranslationHelper::getFrontendLanguage()->code === 'ar') dir="rtl" @endif>
+                <h1 class="h2 fw-bold mb-2" @if (\App\Helpers\TranslationHelper::getFrontendLanguage()->code === 'ar') dir="rtl" @endif>
                     {{ $course->localized_name }}
-                </h2>
+                </h1>
                 <div class="course-hero-instructor mb-2">
                     <i class="fas fa-chalkboard-user" aria-hidden="true"></i>
                     <span>{{ $course->instructor->name ?? custom_trans('Instructor', 'front') }}</span>

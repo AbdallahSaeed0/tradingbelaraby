@@ -1,0 +1,110 @@
+/* Shared UI fixes, loaded last for both Arabic and English (logical properties only). */
+
+/* "Back"/"forward" arrows are written for left-to-right and mirrored in Arabic */
+[dir="rtl"] .flip-rtl { transform: scaleX(-1); }
+
+/* Visible keyboard focus everywhere */
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible,
+.form-check-input:focus-visible {
+    outline: 3px solid #1c6a8a;
+    outline-offset: 2px;
+}
+.footer-main a:focus-visible,
+.footer-main button:focus-visible,
+.top-bar-colored a:focus-visible,
+.mobile-bottom-bar a:focus-visible { outline-color: #fff; }
+
+/* Bootstrap yellow/cyan are unreadable as text on white */
+main .text-warning:not(i):not(.fas):not(.fa) { color: #8a5a00 !important; }
+main .text-info:not(i):not(.fas):not(.fa) { color: #087990 !important; }
+.badge.bg-info, .badge.bg-warning { color: #212529 !important; }
+.about-university-section .read-more-btn,
+#readMoreBtn { color: #c2410c !important; }
+
+/* Bottom bar on phones: full-size labels, one clear current page */
+.mobile-nav-item span { font-size: 12px; }
+.mobile-nav-item.active { background: rgba(255, 255, 255, .22); font-weight: 700; }
+
+/* Header counters */
+.user-actions .badge { font-size: .72rem; }
+.mobile-cart-btn .cart-count-badge { font-size: 11px; }
+.footer-copyright { font-size: .8rem !important; }
+
+/* Categories caret sits after the word in both directions */
+.nav-links .dropdown > a::after { right: auto; inset-inline-end: -6px; }
+
+/* Home feature cards on phones: icon beside the text, not glued to it */
+@media (max-width: 768px) {
+    .hero-feature-box.mobile-feature-box {
+        flex-direction: row !important;
+        justify-content: flex-start;
+        gap: 1rem;
+        text-align: start;
+    }
+    .hero-feature-box.mobile-feature-box i {
+        margin: 0 !important;
+        font-size: 2rem;
+        text-align: center;
+    }
+    .hero-feature-box.mobile-feature-box .text-start { text-align: start !important; }
+}
+
+/* Course questions: the actions drop under the question on phones instead of widening the page */
+.qa-section .flex-grow-1 { min-width: 0; }
+.qa-section .qa-question-title,
+.qa-section .qa-answer-content { overflow-wrap: anywhere; }
+.qa-section .qa-actions .btn { min-width: 44px; min-height: 44px; }
+@media (max-width: 767.98px) {
+    .qa-section .flex-grow-1 > .d-flex { flex-wrap: wrap; gap: .5rem; }
+    .qa-section .qa-actions { align-items: flex-start !important; }
+    .qa-section .accordion-body { margin-inline: 0 !important; padding-inline: 1rem; }
+    .blog-meta, .blog-meta > .d-flex { flex-wrap: wrap; gap: .5rem; }
+}
+
+/* Lists of homework / live classes: rows become cards on phones */
+.student-list-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+.student-list-item + .student-list-item { margin-top: .75rem; }
+.student-list-item__body { flex: 1; min-width: 0; }
+.student-list-item__title { font-size: 1.05rem; font-weight: 700; margin: 0 0 .25rem; overflow-wrap: anywhere; }
+.student-list-item__meta { display: flex; flex-wrap: wrap; gap: .25rem 1rem; color: #5b6470; font-size: .9rem; }
+.student-list-item .btn { min-height: 44px; display: inline-flex; align-items: center; }
+@media (max-width: 575.98px) {
+    .student-list-item { flex-wrap: wrap; }
+    .student-list-item__body { flex-basis: 100%; }
+    .student-list-item .btn { margin-inline-start: auto; }
+}
+
+.btn-brand, .btn-brand:focus { background: #17506b; border-color: #17506b; color: #fff; }
+.btn-brand:hover, .btn-brand:active { background: #0f4257 !important; border-color: #0f4257 !important; color: #fff !important; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Bootstrap's default blue becomes the site's teal wherever a page does not set its own button colour */
+:root { --bs-primary: #17506b; --bs-primary-rgb: 23, 80, 107; --bs-link-color: #17506b; --bs-link-color-rgb: 23, 80, 107; --bs-link-hover-color: #0f4257; --bs-link-hover-color-rgb: 15, 66, 87; }
+.btn-primary { --bs-btn-bg: #17506b; --bs-btn-border-color: #17506b; --bs-btn-hover-bg: #0f4257; --bs-btn-hover-border-color: #0f4257; --bs-btn-active-bg: #0f4257; --bs-btn-active-border-color: #0f4257; --bs-btn-disabled-bg: #17506b; --bs-btn-disabled-border-color: #17506b; }
+.btn-outline-primary { --bs-btn-color: #17506b; --bs-btn-border-color: #17506b; --bs-btn-hover-bg: #17506b; --bs-btn-hover-border-color: #17506b; --bs-btn-active-bg: #17506b; --bs-btn-active-border-color: #17506b; }
+.btn-outline-info { --bs-btn-color: #087990; --bs-btn-border-color: #0aa2c0; }
+.list-group { --bs-list-group-active-bg: #17506b; --bs-list-group-active-border-color: #17506b; }
+.form-check-input:checked { background-color: #17506b; border-color: #17506b; }
+
+/* A long word or link typed by an admin must not widen the page on phones */
+main { overflow-wrap: anywhere; }
+main .btn, main .badge, main .table { overflow-wrap: normal; }
+.list-group-item.active { background-color: #17506b; border-color: #17506b; }

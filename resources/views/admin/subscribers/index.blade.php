@@ -333,6 +333,11 @@
                     });
             }
 
+            const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+            const selectedCountSpan = document.getElementById('selectedCount');
+            const bulkDeleteForm = document.getElementById('bulkDeleteForm');
+            const selectedSubscribersInput = document.getElementById('selectedSubscribers');
+
             // Setup checkboxes function
             function setupCheckboxes() {
                 const selectAllCheckbox = document.getElementById('selectAll');
@@ -420,10 +425,6 @@
             }
 
             // Multi-select functionality
-            const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
-            const selectedCountSpan = document.getElementById('selectedCount');
-            const bulkDeleteForm = document.getElementById('bulkDeleteForm');
-            const selectedSubscribersInput = document.getElementById('selectedSubscribers');
 
             // Update select all checkbox state
             function updateSelectAllCheckbox() {

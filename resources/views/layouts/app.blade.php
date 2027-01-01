@@ -32,7 +32,7 @@
     <meta name="description" content="@yield('meta_description', 'أكاديمية تداول بالعربي - تعلم الأسواق المالية والتداول الاحترافي')">
     <meta property="og:title" content="@yield('title', 'أكاديمية تداول بالعربي')">
     <meta property="og:description" content="@yield('meta_description', 'أكاديمية تداول بالعربي - تعلم الأسواق المالية والتداول الاحترافي')">
-    <meta property="og:image" content="@yield('og_image', asset('images/og-default.jpg'))">
+    <meta property="og:image" content="@yield('og_image', $mainContentSettings?->logo ? $mainContentSettings->logo_url : asset('images/default-logo.png'))">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="canonical" href="{{ url()->current() }}">
@@ -75,6 +75,7 @@
                 'css/rtl/components/forms.css',
                 'css/rtl/components/whatsapp-float.css',
                 'css/rtl/base/main.css',
+                'css/components/ui-fixes.css',
             ]
             : [
                 'css/vendors/bootstrap.min.css',
@@ -96,6 +97,7 @@
                 'css/components/dropdowns.css',
                 'css/components/forms.css',
                 'css/components/whatsapp-float.css',
+                'css/components/ui-fixes.css',
             ];
     @endphp
     @php
@@ -349,7 +351,7 @@ main:has(> section.hero) > section:not(.hero), body:has(main > section.hero) foo
                             @endphp
                             <div class="dropdown">
                                 <button class="btn btn-outline-dark position-relative notification-btn" type="button"
-                                    data-bs-toggle="dropdown" aria-expanded="false">
+                                    data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ custom_trans('notifications', 'front') }}">
                                     <i class="fas fa-bell"></i>
                                     @if ($unreadCount > 0)
                                         <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger notification-badge">
@@ -447,7 +449,7 @@ main:has(> section.hero) > section:not(.hero), body:has(main > section.hero) foo
                                         <div class="notification-footer">
                                             <a href="{{ route('notifications.index') }}">
                                                 {{ custom_trans('view_all_notifications', 'front') }}
-                                                <i class="fas fa-arrow-left"></i>
+                                                <i class="flip-rtl fas fa-arrow-right"></i>
                                             </a>
                                         </div>
                                     @endif
@@ -456,7 +458,7 @@ main:has(> section.hero) > section:not(.hero), body:has(main > section.hero) foo
                             </div>
 
                             <!-- Wishlist -->
-                            <a href="{{ route('wishlist.index') }}" class="btn btn-outline-dark position-relative">
+                            <a href="{{ route('wishlist.index') }}" class="btn btn-outline-dark position-relative" aria-label="{{ custom_trans('wishlist', 'front') }}">
                                 <i class="fas fa-heart"></i>
                                 @if (auth()->check() && auth()->user()->wishlistItems && auth()->user()->wishlistItems->count() > 0)
                                     <span
@@ -467,7 +469,7 @@ main:has(> section.hero) > section:not(.hero), body:has(main > section.hero) foo
                             </a>
 
                             <!-- Cart -->
-                            <a href="{{ route('cart.index') }}" class="btn btn-outline-dark position-relative">
+                            <a href="{{ route('cart.index') }}" class="btn btn-outline-dark position-relative" aria-label="{{ custom_trans('cart', 'front') }}">
                                 <i class="fas fa-shopping-cart"></i>
                                 @if (auth()->check() && auth()->user()->cartItems && auth()->user()->cartItems->count() > 0)
                                     <span
@@ -577,6 +579,7 @@ main:has(> section.hero) > section:not(.hero), body:has(main > section.hero) foo
                         <span class="input-group-text"><i class="fas fa-search"></i></span>
                         <input type="text" name="q" class="form-control"
                             placeholder="{{ custom_trans('search_courses', 'front') }}"
+                            aria-label="{{ custom_trans('search_courses', 'front') }}"
                             value="{{ request('q') }}">
                     </div>
                 </form>
@@ -824,7 +827,7 @@ main:has(> section.hero) > section:not(.hero), body:has(main > section.hero) foo
                     @endif
                     <!-- Download Our App -->
                     <div class="mt-3">
-                        <p class="text-white-50 small mb-2">{{ custom_trans('Download our app', 'front') }}</p>
+                        <p class="small mb-2" style="color: #cbd5e1;">{{ custom_trans('Download our app', 'front') }}</p>
                         <div class="d-flex flex-wrap align-items-center gap-2">
                             {{-- Store badges drawn locally with Font Awesome icons (no images from Apple/Google servers) --}}
                             <a href="https://play.google.com/store/apps/details?id=com.tradingbelaraby.courses" target="_blank" rel="noopener" class="store-badge" aria-label="Get it on Google Play">
@@ -1010,7 +1013,7 @@ main:has(> section.hero) > section:not(.hero), body:has(main > section.hero) foo
     </footer>
 
     <!-- Mobile Bottom Navigation Bar -->
-    <div class="mobile-bottom-bar">
+    <nav class="mobile-bottom-bar" aria-label="{{ get_current_language_code() === 'ar' ? 'القائمة السفلية' : 'Bottom menu' }}">
         <a href="{{ route('home') }}" class="mobile-nav-item {{ request()->routeIs('home') ? 'active' : '' }}">
             <i class="fas fa-home"></i>
             <span>{{ custom_trans('home', 'front') }}</span>
@@ -1030,7 +1033,7 @@ main:has(> section.hero) > section:not(.hero), body:has(main > section.hero) foo
             <i class="fas fa-envelope"></i>
             <span>{{ custom_trans('contact_us', 'front') }}</span>
         </a>
-    </div>
+    </nav>
 
     @php
         $currentLanguage = isset($currentLanguage)

@@ -135,7 +135,7 @@
                             </button>
                         </div>
                         <div class="collapse mt-3" id="mobileSortOptions">
-                            <select class="form-select sort-dropdown">
+                            <select aria-label="{{ custom_trans('sort', 'front') }}" class="form-select sort-dropdown">
                                 <option value="newest">{{ custom_trans('newest', 'front') }}</option>
                                 <option value="popular">{{ custom_trans('popular', 'front') }}</option>
                                 <option value="rating">{{ custom_trans('highest_rated', 'front') }}</option>
@@ -158,7 +158,7 @@
                             </p>
                         </div>
                         <div class="d-none d-md-flex align-items-center gap-2">
-                            <select class="form-select sort-dropdown" style="width:auto;min-width:150px">
+                            <select aria-label="{{ custom_trans('sort', 'front') }}" class="form-select sort-dropdown" style="width:auto;min-width:150px">
                                 <option value="newest">{{ custom_trans('newest', 'front') }}</option>
                                 <option value="popular">{{ custom_trans('popular', 'front') }}</option>
                                 <option value="rating">{{ custom_trans('highest_rated', 'front') }}</option>

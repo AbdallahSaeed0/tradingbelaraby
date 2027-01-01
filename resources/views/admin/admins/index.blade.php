@@ -195,8 +195,8 @@
                                     <td>{{ $admin->email }}</td>
                                     <td>
                                         <span
-                                            class="badge bg-{{ $admin->type == 'admin' ? 'danger' : ($admin->type == 'instructor' ? 'warning' : 'info') }}">
-                                            {{ ucfirst($admin->type) }}
+                                            class="badge bg-{{ $admin->adminType?->name == 'admin' ? 'danger' : ($admin->adminType?->name == 'instructor' ? 'warning' : 'info') }}">
+                                            {{ $admin->adminType?->display_name ?? '-' }}
                                         </span>
                                     </td>
                                     <td>{{ $admin->phone ?? 'N/A' }}</td>
@@ -440,6 +440,7 @@
                             method: 'DELETE',
                             headers: {
                                 'Content-Type': 'application/json',
+                                'Accept': 'application/json',
                                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
                             }
                         })

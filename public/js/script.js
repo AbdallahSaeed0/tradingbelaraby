@@ -79,7 +79,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Fade elements in as they enter the viewport. IntersectionObserver avoids
     // reading layout (getBoundingClientRect) on every scroll event.
     const animatedElements = document.querySelectorAll('.feature-card, .course-card, .about-features .feature');
-    if ('IntersectionObserver' in window) {
+    if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const revealObserver = new IntersectionObserver(function (entries) {
             entries.forEach(function (entry) {
                 if (entry.isIntersecting) {

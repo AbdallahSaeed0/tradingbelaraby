@@ -76,7 +76,7 @@
                             <!-- Rating Filter -->
                             <div class="mb-3">
                                 <label class="form-label fw-bold">{{ custom_trans('Minimum Rating', 'front') }}</label>
-                                <select name="rating" class="form-select">
+                                <select name="rating" aria-label="{{ custom_trans('Minimum Rating', 'front') }}" class="form-select">
                                     <option value="">{{ custom_trans('Any Rating', 'front') }}</option>
                                     <option value="4" {{ request('rating') == '4' ? 'selected' : '' }}>4+ ★</option>
                                     <option value="3" {{ request('rating') == '3' ? 'selected' : '' }}>3+ ★</option>

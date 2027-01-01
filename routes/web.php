@@ -289,7 +289,6 @@ Route::middleware('auth')->group(function () {
     // Progress routes
     Route::get('/progress/overview', [ProgressController::class, 'overview'])->name('progress.overview');
     Route::get('/progress/course/{course}', [ProgressController::class, 'courseProgress'])->name('progress.course');
-    Route::post('/progress/lecture/{lecture}/complete', [ProgressController::class, 'completeLecture'])->name('progress.complete-lecture');
     Route::post('/courses/{course}/complete-lectures', [ProgressController::class, 'completeLectures'])->name('courses.complete-lectures');
     Route::post('/courses/{course}/incomplete-lectures', [ProgressController::class, 'incompleteLectures'])->name('courses.incomplete-lectures');
 
@@ -364,7 +363,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/live-classes', [LiveClassController::class, 'index'])->name('live-classes.index');
     Route::get('/live-classes/{liveClass}', [LiveClassController::class, 'show'])->name('live-classes.show');
     Route::post('/live-classes/{liveClass}/register', [LiveClassController::class, 'register'])->name('live-classes.register');
-    Route::delete('/live-classes/{liveClass}/unregister', [LiveClassController::class, 'unregister'])->name('live-classes.unregister');
     Route::get('/live-classes/{liveClass}/join', [LiveClassController::class, 'join'])->name('live-classes.join');
     Route::get('/live-classes/{liveClass}/calendar.ics', [LiveClassController::class, 'calendar'])->name('live-classes.calendar');
     // In-site Zoom room: join data for the SDK, and a server-side hand-off to the Zoom app as backup
@@ -379,13 +377,13 @@ Route::post('/courses/{course}/live-classes/{liveClass}/download-materials', [Li
 
     // Homework routes
     Route::get('/homework', [HomeworkController::class, 'index'])->name('homework.index');
+    Route::get('/homework/upcoming', [HomeworkController::class, 'upcoming'])->name('homework.upcoming');
     Route::get('/homework/{homework}', [HomeworkController::class, 'show'])->name('homework.show');
     Route::get('/homework/{homework}/create', [HomeworkController::class, 'create'])->name('homework.create');
     Route::post('/homework/{homework}/submit', [HomeworkController::class, 'store'])->name('homework.submit');
     Route::get('/homework/submission/{submission}', [HomeworkController::class, 'viewSubmission'])->name('homework.submission');
     Route::get('/homework/submission/{submission}/download/{filename}', [HomeworkController::class, 'downloadAttachment'])->name('homework.download-attachment');
-    Route::get('/homework/upcoming', [HomeworkController::class, 'upcoming'])->name('homework.upcoming');
-    Route::post('/homework/{homework}/view', [HomeworkController::class, 'markAsViewed'])->name('homework.mark-viewed');
+    Route::post('/homework/{homework}/view', [HomeworkController::class, 'markViewed'])->name('homework.mark-viewed');
 
     // Course-specific Homework routes
     Route::post('/courses/{course}/submit-homework', [HomeworkController::class, 'submitCourseHomework'])->name('courses.submit-homework');
@@ -403,6 +401,26 @@ Route::post('/admin/logout', [App\Http\Controllers\Admin\AdminAuthController::cl
 
 // Admin routes
 Route::middleware(['auth:admin'])->prefix('admin')->name('admin.')->group(function () {
+    // Fixed addresses first: declared after the resource routes they were read as an id (404 on every export button)
+    Route::get('/courses/export', [App\Http\Controllers\Admin\CoursesController::class, 'export'])->name('courses.export')->middleware('admin.permission:manage_courses');
+    Route::get('/courses/template', [App\Http\Controllers\Admin\CoursesController::class, 'downloadTemplate'])->name('courses.template')->middleware('admin.permission:manage_courses');
+    Route::get('/quizzes/export-list/{format?}', [App\Http\Controllers\Admin\QuizManagementController::class, 'exportList'])->name('quizzes.export_list')->middleware('admin.permission:manage_quizzes');
+    Route::get('/quizzes/template', [App\Http\Controllers\Admin\QuizManagementController::class, 'downloadTemplate'])->name('quizzes.template')->middleware('admin.permission:manage_quizzes');
+    Route::get('/categories/data', [App\Http\Controllers\Admin\CategoriesController::class, 'data'])->name('categories.data')->middleware('admin.permission:manage_categories');
+    Route::get('/translations/export', [App\Http\Controllers\Admin\TranslationController::class, 'export'])->name('translations.export')->middleware('admin.permission:manage_translations');
+    Route::post('/settings/feature/order', [App\Http\Controllers\Admin\FeaturesController::class, 'updateOrder'])->name('settings.feature.order');
+    Route::post('/settings/hero-feature/order', [App\Http\Controllers\Admin\HeroFeaturesController::class, 'updateOrder'])->name('settings.hero-feature.order');
+    Route::get('/settings/contact-forms/export', [App\Http\Controllers\Admin\ContentManagementController::class, 'exportContactForms'])->name('settings.contact-forms.export');
+    Route::post('/settings/testimonials/update-order', [App\Http\Controllers\Admin\TestimonialsController::class, 'updateOrder'])->name('settings.testimonials.update-order');
+    Route::post('/settings/testimonials/bulk-action', [App\Http\Controllers\Admin\TestimonialsController::class, 'bulkAction'])->name('settings.testimonials.bulk-action');
+    Route::get('/settings/newsletters/export', [App\Http\Controllers\Admin\NewsletterController::class, 'export'])->name('settings.newsletters.export');
+    Route::get('/settings/contact-management/contact-forms/export', [App\Http\Controllers\Admin\ContactManagementController::class, 'exportContactForms'])->name('settings.contact-management.export');
+    Route::get('/enrollments/export', [App\Http\Controllers\Admin\EnrollmentsController::class, 'export'])->name('enrollments.export')->middleware('admin.permission:manage_enrollments');
+    Route::get('/homework/export/{format?}', [App\Http\Controllers\Admin\HomeworkManagementController::class, 'exportList'])->name('homework.export')->middleware('admin.permission:manage_homework');
+    Route::get('/questions-answers/analytics', [App\Http\Controllers\Admin\QuestionsAnswersManagementController::class, 'analytics'])->name('questions-answers.analytics')->middleware('admin.permission:view_analytics');
+    Route::get('/questions-answers/export', [App\Http\Controllers\Admin\QuestionsAnswersManagementController::class, 'export'])->name('questions-answers.export')->middleware('admin.permission:manage_questions_answers');
+    Route::post('/settings/slider/order', [App\Http\Controllers\Admin\SettingsController::class, 'updateSliderOrder'])->name('settings.slider.order');
+
     Route::get('/dashboard', [App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard')->middleware('admin.permission:view_analytics,view_own_analytics');
     Route::get('/site-analytics', [App\Http\Controllers\Admin\SiteAnalyticsController::class, 'index'])->name('site-analytics.index')->middleware('admin.permission:view_analytics');
     Route::get('/site-analytics/realtime', [App\Http\Controllers\Admin\SiteAnalyticsController::class, 'realtime'])->name('site-analytics.realtime')->middleware('admin.permission:view_analytics');
@@ -430,7 +448,7 @@ Route::middleware(['auth:admin'])->prefix('admin')->name('admin.')->group(functi
         ->middleware('admin.permission:manage_courses,manage_own_courses');
     Route::post('/enrollments/bulk-update-status', [App\Http\Controllers\Admin\EnrollmentsController::class, 'bulkUpdateStatus'])->name('enrollments.bulk_update_status')->middleware('admin.permission:manage_enrollments');
     Route::post('/enrollments/bulk-delete', [App\Http\Controllers\Admin\EnrollmentsController::class, 'bulkDestroy'])->name('enrollments.bulk_delete')->middleware('admin.permission:manage_enrollments');
-    Route::resource('enrollments', App\Http\Controllers\Admin\EnrollmentsController::class)->middleware('admin.permission:manage_enrollments');
+    Route::resource('enrollments', App\Http\Controllers\Admin\EnrollmentsController::class)->except(['create', 'store', 'edit', 'update'])->middleware('admin.permission:manage_enrollments');
     Route::post('/enrollments/{enrollment}/update-status', [App\Http\Controllers\Admin\EnrollmentsController::class, 'updateStatus'])->name('enrollments.update_status')->middleware('admin.permission:manage_enrollments');
     Route::get('/orders', [App\Http\Controllers\Admin\OrdersController::class, 'index'])->name('orders.index')->middleware('admin.permission:manage_enrollments');
     Route::post('/orders/bulk-action', [App\Http\Controllers\Admin\OrdersController::class, 'bulkAction'])->name('orders.bulk_action')->middleware('admin.permission:manage_enrollments');
@@ -438,13 +456,13 @@ Route::middleware(['auth:admin'])->prefix('admin')->name('admin.')->group(functi
     Route::post('/orders/{order}/confirm', [App\Http\Controllers\Admin\OrdersController::class, 'confirm'])->name('orders.confirm')->middleware('admin.permission:manage_enrollments');
     Route::post('/orders/{order}/reject', [App\Http\Controllers\Admin\OrdersController::class, 'reject'])->name('orders.reject')->middleware('admin.permission:manage_enrollments');
     Route::delete('/orders/{order}', [App\Http\Controllers\Admin\OrdersController::class, 'destroy'])->name('orders.destroy')->middleware('admin.permission:manage_enrollments');
-    Route::resource('homework', App\Http\Controllers\Admin\HomeworkManagementController::class)->middleware('admin.permission:manage_homework,manage_own_homework');
+    Route::resource('homework', App\Http\Controllers\Admin\HomeworkManagementController::class)->except(['show'])->middleware('admin.permission:manage_homework,manage_own_homework');
     Route::post('/homework/{homework}/update-status', [App\Http\Controllers\Admin\HomeworkManagementController::class, 'updateStatus'])->name('homework.update_status')->middleware('admin.permission:manage_homework,manage_own_homework');
     Route::resource('quizzes', App\Http\Controllers\Admin\QuizManagementController::class)->middleware('admin.permission:manage_quizzes,manage_own_quizzes');
     Route::get('/quizzes/get-sections/{course}', [App\Http\Controllers\Admin\QuizManagementController::class, 'getSections'])->name('quizzes.get-sections');
     Route::get('/quizzes/get-lectures/{course}', [App\Http\Controllers\Admin\QuizManagementController::class, 'getLectures'])->name('quizzes.get-lectures');
 Route::resource('quizzes.questions', App\Http\Controllers\Admin\QuizQuestionManagementController::class)->middleware('admin.permission:manage_quizzes,manage_own_quizzes');
-    Route::resource('live-classes', App\Http\Controllers\Admin\LiveClassManagementController::class)->middleware('admin.permission:manage_live_classes,manage_own_live_classes');
+    Route::resource('live-classes', App\Http\Controllers\Admin\LiveClassManagementController::class)->except(['show'])->middleware('admin.permission:manage_live_classes,manage_own_live_classes');
     Route::get('/live-classes/{liveClass}/registrations', [App\Http\Controllers\Admin\LiveClassManagementController::class, 'registrations'])->name('live-classes.registrations')->middleware('admin.permission:manage_live_classes,manage_own_live_classes');
     Route::get('/live-classes/{liveClass}/analytics', [App\Http\Controllers\Admin\LiveClassManagementController::class, 'analytics'])->name('live-classes.analytics')->middleware('admin.permission:manage_live_classes,manage_own_live_classes');
     Route::post('/live-classes/{liveClass}/toggle-status', [App\Http\Controllers\Admin\LiveClassManagementController::class, 'toggleStatus'])->name('live-classes.toggle_status')->middleware('admin.permission:manage_live_classes,manage_own_live_classes');
@@ -453,7 +471,7 @@ Route::resource('quizzes.questions', App\Http\Controllers\Admin\QuizQuestionMana
     Route::post('/live-classes/bulk-delete', [App\Http\Controllers\Admin\LiveClassManagementController::class, 'bulkDelete'])->name('live-classes.bulk_delete')->middleware('admin.permission:manage_live_classes,manage_own_live_classes');
     Route::post('/live-classes/bulk-update-status', [App\Http\Controllers\Admin\LiveClassManagementController::class, 'bulkUpdateStatus'])->name('live-classes.bulk_update_status')->middleware('admin.permission:manage_live_classes,manage_own_live_classes');
     Route::delete('/questions-answers/bulk-delete', [App\Http\Controllers\Admin\QuestionsAnswersManagementController::class, 'bulkDelete'])->name('questions-answers.bulk-delete');
-    Route::resource('questions-answers', App\Http\Controllers\Admin\QuestionsAnswersManagementController::class)->middleware('admin.permission:manage_questions_answers,manage_own_questions_answers');
+    Route::resource('questions-answers', App\Http\Controllers\Admin\QuestionsAnswersManagementController::class)->except(['create', 'store', 'edit', 'update'])->middleware('admin.permission:manage_questions_answers,manage_own_questions_answers');
     Route::resource('languages', App\Http\Controllers\Admin\LanguageController::class)->middleware('admin.permission:manage_languages');
     Route::resource('translations', App\Http\Controllers\Admin\TranslationController::class)->middleware('admin.permission:manage_translations');
     // Blogs analytics route must be before resource route to avoid route conflict
@@ -489,7 +507,7 @@ Route::resource('quizzes.questions', App\Http\Controllers\Admin\QuizQuestionMana
     Route::get('/settings/verification', [App\Http\Controllers\Admin\VerificationSettingsController::class, 'index'])->name('settings.verification.index');
     Route::put('/settings/verification', [App\Http\Controllers\Admin\VerificationSettingsController::class, 'update'])->name('settings.verification.update');
     Route::put('/settings/coming-soon', [App\Http\Controllers\Admin\SettingsController::class, 'updateComingSoon'])->name('settings.coming-soon.update');
-    Route::resource('partner-logos', App\Http\Controllers\Admin\PartnerLogoController::class);
+    Route::resource('partner-logos', App\Http\Controllers\Admin\PartnerLogoController::class)->except(['show']);
     Route::post('/partner-logos/{partnerLogo}/update-status', [App\Http\Controllers\Admin\PartnerLogoController::class, 'updateStatus'])->name('partner-logos.update_status');
 
     // Admin analytics routes
@@ -506,9 +524,7 @@ Route::resource('quizzes.questions', App\Http\Controllers\Admin\QuizQuestionMana
     Route::post('/courses/sections/{section}/lectures', [App\Http\Controllers\Admin\CourseLectureController::class, 'store'])->name('courses.sections.lectures.store');
     Route::put('/courses/sections/{section}/lectures/{lecture}', [App\Http\Controllers\Admin\CourseLectureController::class, 'update'])->name('courses.sections.lectures.update');
     Route::delete('/courses/sections/{section}/lectures/{lecture}', [App\Http\Controllers\Admin\CourseLectureController::class, 'destroy'])->name('courses.sections.lectures.destroy');
-    Route::get('/courses/export', [App\Http\Controllers\Admin\CoursesController::class, 'export'])->name('courses.export');
     Route::post('/courses/import', [App\Http\Controllers\Admin\CoursesController::class, 'import'])->name('courses.import');
-    Route::get('/courses/template', [App\Http\Controllers\Admin\CoursesController::class, 'downloadTemplate'])->name('courses.template');
     Route::post('/courses/bulk-delete', [App\Http\Controllers\Admin\CoursesController::class, 'bulkDelete'])->name('courses.bulk_delete');
     Route::post('/courses/bulk-update-status', [App\Http\Controllers\Admin\CoursesController::class, 'bulkUpdateStatus'])->name('courses.bulk_update_status');
     Route::post('/courses/{course}/update-status', [App\Http\Controllers\Admin\CoursesController::class, 'updateStatus'])->name('courses.update_status');
@@ -517,16 +533,13 @@ Route::resource('quizzes.questions', App\Http\Controllers\Admin\QuizQuestionMana
     Route::post('/homework/submissions/{submission}/grade', [App\Http\Controllers\Admin\HomeworkManagementController::class, 'gradeSubmission'])->name('homework.submissions.grade');
     Route::get('/quizzes/{quiz}/analytics', [App\Http\Controllers\Admin\QuizManagementController::class, 'analytics'])->name('quizzes.analytics')->middleware('admin.permission:view_analytics,view_own_analytics');
     Route::get('/quizzes/{quiz}/attempts', [App\Http\Controllers\Admin\QuizManagementController::class, 'attempts'])->name('quizzes.attempts');
-    Route::get('/quizzes/export-list/{format?}', [App\Http\Controllers\Admin\QuizManagementController::class, 'exportList'])->name('quizzes.export_list');
     Route::get('/quizzes/{quiz}/export', [App\Http\Controllers\Admin\QuizManagementController::class, 'export'])->name('quizzes.export');
     Route::post('/quizzes/import', [App\Http\Controllers\Admin\QuizManagementController::class, 'import'])->name('quizzes.import');
-    Route::get('/quizzes/template', [App\Http\Controllers\Admin\QuizManagementController::class, 'downloadTemplate'])->name('quizzes.template');
     Route::post('/quizzes/bulk-delete', [App\Http\Controllers\Admin\QuizManagementController::class, 'bulkDelete'])->name('quizzes.bulk_delete');
     Route::post('/quizzes/bulk-update-status', [App\Http\Controllers\Admin\QuizManagementController::class, 'bulkUpdateStatus'])->name('quizzes.bulk_update_status');
     Route::post('/quizzes/{quiz}/toggle-status', [App\Http\Controllers\Admin\QuizManagementController::class, 'toggleStatus'])->name('quizzes.toggle_status');
     Route::post('/quizzes/{quiz}/update-status', [App\Http\Controllers\Admin\QuizManagementController::class, 'updateStatus'])->name('quizzes.update_status');
     Route::get('/quizzes/{quiz}/duplicate', [App\Http\Controllers\Admin\QuizManagementController::class, 'duplicate'])->name('quizzes.duplicate');
-    Route::get('/questions-answers/{question}/analytics', [App\Http\Controllers\Admin\QuestionsAnswersManagementController::class, 'analytics'])->name('questions-answers.analytics')->middleware('admin.permission:view_analytics,view_own_analytics');
 
 
     // Admin action routes
@@ -539,10 +552,8 @@ Route::resource('quizzes.questions', App\Http\Controllers\Admin\QuizQuestionMana
     Route::get('/questions-answers/{questions_answer}/reply', [App\Http\Controllers\Admin\QuestionsAnswersManagementController::class, 'reply'])->name('questions-answers.reply');
 
     // Additional admin routes
-    Route::get('/categories/data', [App\Http\Controllers\Admin\CategoriesController::class, 'data'])->name('categories.data');
     Route::post('/users/{user}/toggle-active', [App\Http\Controllers\Admin\UsersController::class, 'toggleActive'])->name('users.toggle-active');
     Route::post('/users/{user}/update-status', [App\Http\Controllers\Admin\UsersController::class, 'updateStatus'])->name('users.update_status');
-    Route::post('/users/{user}/active', [App\Http\Controllers\Admin\UsersController::class, 'active'])->name('users.active');
     Route::post('/users/{user}/verify', [App\Http\Controllers\Admin\UsersController::class, 'verify'])->name('users.verify');
     Route::post('/users/{user}/unverify', [App\Http\Controllers\Admin\UsersController::class, 'unverify'])->name('users.unverify');
     Route::post('/users/{user}/resend-verification', [App\Http\Controllers\Admin\UsersController::class, 'resendVerification'])->name('users.resend-verification');
@@ -556,7 +567,6 @@ Route::resource('quizzes.questions', App\Http\Controllers\Admin\QuizQuestionMana
     Route::post('/blogs/bulk-delete', [App\Http\Controllers\Admin\BlogsController::class, 'bulkDelete'])->name('blogs.bulk_delete');
     Route::post('/translations/clear-cache', [App\Http\Controllers\Admin\TranslationController::class, 'clearCache'])->name('translations.clear_cache');
     Route::post('/translations/bulk-import', [App\Http\Controllers\Admin\TranslationController::class, 'bulkImport'])->name('translations.bulk_import');
-    Route::get('/translations/export', [App\Http\Controllers\Admin\TranslationController::class, 'export'])->name('translations.export');
     Route::post('/languages/{language}/default', [App\Http\Controllers\Admin\LanguageController::class, 'setDefault'])->name('languages.default');
     Route::post('/languages/{language}/toggle-status', [App\Http\Controllers\Admin\LanguageController::class, 'toggleActive'])->name('languages.toggle-status');
     Route::post('/languages/{language}/update-status', [App\Http\Controllers\Admin\LanguageController::class, 'updateStatus'])->name('languages.update_status');
@@ -568,7 +578,6 @@ Route::resource('quizzes.questions', App\Http\Controllers\Admin\QuizQuestionMana
     Route::post('/settings/feature/{feature}', [App\Http\Controllers\Admin\FeaturesController::class, 'update'])->name('settings.feature.update');
     Route::delete('/settings/feature/{feature}', [App\Http\Controllers\Admin\FeaturesController::class, 'destroy'])->name('settings.feature.destroy');
     Route::post('/settings/feature/{feature}/toggle-status', [App\Http\Controllers\Admin\FeaturesController::class, 'toggleStatus'])->name('settings.feature.toggle-status');
-    Route::post('/settings/feature/order', [App\Http\Controllers\Admin\FeaturesController::class, 'updateOrder'])->name('settings.feature.order');
 
     // Hero Features Management
     Route::get('/settings/hero-features', [App\Http\Controllers\Admin\HeroFeaturesController::class, 'index'])->name('settings.hero-features.index');
@@ -577,7 +586,6 @@ Route::resource('quizzes.questions', App\Http\Controllers\Admin\QuizQuestionMana
     Route::post('/settings/hero-feature/{heroFeature}', [App\Http\Controllers\Admin\HeroFeaturesController::class, 'update'])->name('settings.hero-feature.update');
     Route::delete('/settings/hero-feature/{heroFeature}', [App\Http\Controllers\Admin\HeroFeaturesController::class, 'destroy'])->name('settings.hero-feature.destroy');
     Route::post('/settings/hero-feature/{heroFeature}/toggle-status', [App\Http\Controllers\Admin\HeroFeaturesController::class, 'toggleStatus'])->name('settings.hero-feature.toggle-status');
-    Route::post('/settings/hero-feature/order', [App\Http\Controllers\Admin\HeroFeaturesController::class, 'updateOrder'])->name('settings.hero-feature.order');
 
     // About University Management
     Route::get('/settings/about-university', [App\Http\Controllers\Admin\AboutUniversityController::class, 'index'])->name('settings.about-university.index');
@@ -610,7 +618,6 @@ Route::resource('quizzes.questions', App\Http\Controllers\Admin\QuizQuestionMana
     Route::get('/settings/contact-forms/{contactForm}', [App\Http\Controllers\Admin\ContentManagementController::class, 'showContactForm'])->name('settings.contact-forms.show');
     Route::post('/settings/contact-forms/{contactForm}/status', [App\Http\Controllers\Admin\ContentManagementController::class, 'updateContactFormStatus'])->name('settings.contact-forms.update-status');
     Route::delete('/settings/contact-forms/{contactForm}', [App\Http\Controllers\Admin\ContentManagementController::class, 'deleteContactForm'])->name('settings.contact-forms.destroy');
-    Route::get('/settings/contact-forms/export', [App\Http\Controllers\Admin\ContentManagementController::class, 'exportContactForms'])->name('settings.contact-forms.export');
 
     // Testimonials Management
     Route::get('/settings/testimonials', [App\Http\Controllers\Admin\TestimonialsController::class, 'index'])->name('settings.testimonials.index');
@@ -618,8 +625,6 @@ Route::resource('quizzes.questions', App\Http\Controllers\Admin\QuizQuestionMana
     Route::post('/settings/testimonials/{testimonial}', [App\Http\Controllers\Admin\TestimonialsController::class, 'update'])->name('settings.testimonials.update');
     Route::delete('/settings/testimonials/{testimonial}', [App\Http\Controllers\Admin\TestimonialsController::class, 'destroy'])->name('settings.testimonials.destroy');
     Route::post('/settings/testimonials/{testimonial}/toggle-status', [App\Http\Controllers\Admin\TestimonialsController::class, 'toggleStatus'])->name('settings.testimonials.toggle-status');
-    Route::post('/settings/testimonials/update-order', [App\Http\Controllers\Admin\TestimonialsController::class, 'updateOrder'])->name('settings.testimonials.update-order');
-    Route::post('/settings/testimonials/bulk-action', [App\Http\Controllers\Admin\TestimonialsController::class, 'bulkAction'])->name('settings.testimonials.bulk-action');
 
     // Features Split Section Management
     Route::get('/settings/features-split', [App\Http\Controllers\Admin\FeaturesSplitController::class, 'index'])->name('settings.features-split.index');
@@ -643,7 +648,6 @@ Route::resource('quizzes.questions', App\Http\Controllers\Admin\QuizQuestionMana
     Route::post('/settings/newsletters/{newsletter}/status', [App\Http\Controllers\Admin\NewsletterController::class, 'updateStatus'])->name('settings.newsletters.update-status');
     Route::delete('/settings/newsletters/{newsletter}', [App\Http\Controllers\Admin\NewsletterController::class, 'destroy'])->name('settings.newsletters.destroy');
     Route::post('/settings/newsletters/bulk-action', [App\Http\Controllers\Admin\NewsletterController::class, 'bulkAction'])->name('settings.newsletters.bulk-action');
-    Route::get('/settings/newsletters/export', [App\Http\Controllers\Admin\NewsletterController::class, 'export'])->name('settings.newsletters.export');
 
     // Contact Management
     Route::get('/settings/contact-management', [App\Http\Controllers\Admin\ContactManagementController::class, 'index'])->name('settings.contact-management.index');
@@ -653,7 +657,6 @@ Route::resource('quizzes.questions', App\Http\Controllers\Admin\QuizQuestionMana
     Route::post('/settings/contact-management/contact-forms/{contactForm}/status', [App\Http\Controllers\Admin\ContactManagementController::class, 'updateContactFormStatus'])->name('settings.contact-management.update-status');
     Route::delete('/settings/contact-management/contact-forms/{contactForm}', [App\Http\Controllers\Admin\ContactManagementController::class, 'deleteContactForm'])->name('settings.contact-management.destroy');
     Route::post('/settings/contact-management/contact-forms/bulk-action', [App\Http\Controllers\Admin\ContactManagementController::class, 'bulkAction'])->name('settings.contact-management.bulk-action');
-    Route::get('/settings/contact-management/contact-forms/export', [App\Http\Controllers\Admin\ContactManagementController::class, 'exportContactForms'])->name('settings.contact-management.export');
 
     // Main Content Settings Management
     Route::get('/settings/main-content', [App\Http\Controllers\Admin\MainContentSettingsController::class, 'index'])->name('settings.main-content.index');
@@ -680,11 +683,7 @@ Route::resource('quizzes.questions', App\Http\Controllers\Admin\QuizQuestionMana
     Route::put('/settings/academy-policy', [App\Http\Controllers\Admin\AcademyPolicyController::class, 'update'])->name('settings.academy-policy.update');
     Route::post('/settings/academy-policy/generate-slug', [App\Http\Controllers\Admin\AcademyPolicyController::class, 'generateSlug'])->name('settings.academy-policy.generate-slug');
 
-    Route::get('/enrollments/export', [App\Http\Controllers\Admin\EnrollmentsController::class, 'export'])->name('enrollments.export');
-    Route::get('/homework/export/{format?}', [App\Http\Controllers\Admin\HomeworkManagementController::class, 'export'])->name('homework.export');
     Route::post('/homework/import', [App\Http\Controllers\Admin\HomeworkManagementController::class, 'import'])->name('homework.import');
-    Route::get('/questions-answers/analytics', [App\Http\Controllers\Admin\QuestionsAnswersManagementController::class, 'analytics'])->name('questions-answers.analytics')->middleware('admin.permission:view_analytics,view_own_analytics');
-    Route::get('/questions-answers/export', [App\Http\Controllers\Admin\QuestionsAnswersManagementController::class, 'export'])->name('questions-answers.export');
     Route::post('/questions-answers/{questions_answer}/store-reply', [App\Http\Controllers\Admin\QuestionsAnswersManagementController::class, 'storeReply'])->name('questions-answers.store_reply');
     Route::put('/questions-answers/{questions_answer}/update-reply', [App\Http\Controllers\Admin\QuestionsAnswersManagementController::class, 'updateReply'])->name('questions-answers.update_reply');
     Route::delete('/questions-answers/{questions_answer}/delete-reply', [App\Http\Controllers\Admin\QuestionsAnswersManagementController::class, 'deleteReply'])->name('questions-answers.delete_reply');
@@ -701,5 +700,4 @@ Route::resource('quizzes.questions', App\Http\Controllers\Admin\QuizQuestionMana
     Route::post('/settings/slider/{slider}', [App\Http\Controllers\Admin\SettingsController::class, 'updateSlider'])->name('settings.slider.update');
     Route::delete('/settings/slider/{slider}', [App\Http\Controllers\Admin\SettingsController::class, 'destroySlider'])->name('settings.slider.destroy');
     Route::post('/settings/slider/{slider}/toggle-status', [App\Http\Controllers\Admin\SettingsController::class, 'toggleSliderStatus'])->name('settings.slider.toggle-status');
-    Route::post('/settings/slider/order', [App\Http\Controllers\Admin\SettingsController::class, 'updateSliderOrder'])->name('settings.slider.order');
 });

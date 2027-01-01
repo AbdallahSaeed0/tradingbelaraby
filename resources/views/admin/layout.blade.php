@@ -50,6 +50,7 @@
     @if (request()->routeIs('admin.courses.show'))
         <link rel="stylesheet" href="{{ versioned_asset('css/admin/admin-course-detail.css') }}">
     @endif
+    <link rel="stylesheet" href="{{ versioned_asset('css/admin/admin-ui-fixes.css') }}">
 </head>
 
 @php
@@ -1551,6 +1552,31 @@
             toastr.info("{{ session('info') }}");
         @endif
     </script>
+    @php
+        $adminA11yText = [
+            'view' => custom_trans('View', 'admin'),
+            'edit' => custom_trans('Edit', 'admin'),
+            'delete' => custom_trans('Delete', 'admin'),
+            'remove' => custom_trans('Remove', 'admin'),
+            'analytics' => custom_trans('Analytics', 'admin'),
+            'filter' => custom_trans('Filter', 'admin'),
+            'search' => custom_trans('Search', 'admin'),
+            'reset' => custom_trans('Reset', 'admin'),
+            'grid' => custom_trans('Grid view', 'admin'),
+            'list' => custom_trans('List view', 'admin'),
+            'copy' => custom_trans('Copy', 'admin'),
+            'download' => custom_trans('Download', 'admin'),
+            'open' => custom_trans('Open', 'admin'),
+            'status' => custom_trans('Change status', 'admin'),
+            'reply' => custom_trans('Reply', 'admin'),
+            'add' => custom_trans('Add', 'admin'),
+            'language' => custom_trans('Language', 'admin'),
+            'selectAll' => custom_trans('Select all', 'admin'),
+            'selectRow' => custom_trans('Select row', 'admin'),
+        ];
+    @endphp
+    <script>window.adminA11yText = @json($adminA11yText);</script>
+    <script src="{{ versioned_asset('js/admin-a11y.js') }}"></script>
 </body>
 
 </html>

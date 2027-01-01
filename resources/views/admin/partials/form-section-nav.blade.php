@@ -8,7 +8,7 @@
             <a href="#{{ $section['id'] }}" class="admin-form-section-nav__link"
                 data-form-section-link="{{ $section['id'] }}">
                 @if (!empty($section['icon']))
-                    <i class="fa {{ $section['icon'] }} me-1"></i>
+                    <i class="{{ in_array($section['icon'], ['fa-google', 'fa-twitter', 'fa-whatsapp']) ? 'fab' : 'fa' }} {{ $section['icon'] }} me-1"></i>
                 @endif
                 {{ $section['label'] }}
             </a>

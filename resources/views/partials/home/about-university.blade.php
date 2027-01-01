@@ -44,7 +44,7 @@
                         </p>
                         <button class="btn btn-link text-warning p-0 fw-semibold text-decoration-none read-more-btn"
                             onclick="toggleDescription()" id="readMoreBtn">
-                            <i class="fas fa-arrow-right me-1"></i> {{ custom_trans('Read More', 'front') }}
+                            <i class="flip-rtl fas fa-arrow-right me-1"></i> {{ custom_trans('Read More', 'front') }}
                         </button>
                     </div>
                     <div class="row g-3">
@@ -143,7 +143,7 @@
                     // Show short text
                     shortText.classList.remove('d-none');
                     fullText.classList.add('d-none');
-                    btn.innerHTML = '<i class="fas fa-arrow-right me-1"></i> {{ custom_trans('Read More', 'front') }}';
+                    btn.innerHTML = '<i class="flip-rtl fas fa-arrow-right me-1"></i> {{ custom_trans('Read More', 'front') }}';
                 }
             }
         }

@@ -12,7 +12,7 @@
                         <p class="text-muted mb-0">Discover our newest courses</p>
                     </div>
                     <a href="{{ route('courses.index') }}" class="btn btn-outline-primary">
-                        View All <i class="fas fa-arrow-right ms-1"></i>
+                        View All <i class="flip-rtl fas fa-arrow-right ms-1"></i>
                     </a>
                 </div>
 
@@ -122,7 +122,7 @@
                         <p class="text-muted mb-0">Most enrolled courses by students</p>
                     </div>
                     <a href="{{ route('courses.index') }}" class="btn btn-outline-danger">
-                        View All <i class="fas fa-arrow-right ms-1"></i>
+                        View All <i class="flip-rtl fas fa-arrow-right ms-1"></i>
                     </a>
                 </div>
 

@@ -73,7 +73,7 @@
                         @endif
                     </h2>
                     <div class="d-flex gap-2">
-                        <select class="form-select sort-dropdown me-2 max-w-120">
+                        <select aria-label="{{ custom_trans('sort', 'front') }}" class="form-select sort-dropdown me-2 max-w-120">
                             <option>{{ custom_trans('sort', 'front') }}</option>
                             <option value="newest">{{ custom_trans('newest', 'front') }}</option>
                             <option value="popular">{{ custom_trans('popular', 'front') }}</option>

@@ -29,7 +29,7 @@
                                 <i class="fa fa-play me-2"></i>Take Quiz Again
                             </a>
                             <a href="{{ route('courses.learn', $quiz->course_id) }}" class="btn btn-outline-secondary">
-                                <i class="fa fa-arrow-left me-2"></i>Back to Course
+                                <i class="flip-rtl fa fa-arrow-left me-2"></i>Back to Course
                             </a>
                         </div>
                     </div>

@@ -1,56 +1,44 @@
 @extends('layouts.app')
 
-@section('title', 'Live Classes')
+@section('title', custom_trans('Live Classes', 'front'))
 
 @section('content')
-    <div class="container py-4">
-        <h2 class="mb-4">Live Classes</h2>
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <table class="table table-hover">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Title</th>
-                            <th>Course</th>
-                            <th>Scheduled At</th>
-                            <th>Status</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($liveClasses as $liveClass)
-                            <tr>
-                                <td>{{ $loop->iteration }}</td>
-                                <td>{{ $liveClass->localized_name }}</td>
-                                <td>{{ $liveClass->course->name ?? '-' }}</td>
-                                <td>{{ $liveClass->scheduled_at ? $liveClass->scheduled_at->format('M d, Y H:i') : '-' }}
-                                </td>
-                                <td>
-                                    <span
-                                        class="badge bg-{{ $liveClass->status == 'scheduled' ? 'info' : ($liveClass->status == 'completed' ? 'success' : 'secondary') }}">
-                                        {{ ucfirst($liveClass->status) }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <a href="{{ route('live-classes.show', $liveClass->id) }}"
-                                        class="btn btn-sm btn-info">View</a>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="6" class="text-center text-muted">No live classes found.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+    @php
+        $statusBadges = [
+            'scheduled' => ['bg-info', 'Scheduled'],
+            'live' => ['bg-danger', 'Live now'],
+            'completed' => ['bg-success', 'Completed'],
+            'cancelled' => ['bg-secondary', 'Cancelled'],
+        ];
+    @endphp
+    <div class="container py-5">
+        <h1 class="h2 fw-bold mb-4">{{ custom_trans('Live Classes', 'front') }}</h1>
 
-                @if ($liveClasses->hasPages())
-                    <div class="d-flex justify-content-center mt-3">
-                        {{ $liveClasses->links() }}
+        @forelse ($liveClasses as $liveClass)
+            @php [$badgeClass, $badgeText] = $statusBadges[$liveClass->status] ?? ['bg-secondary', ucfirst($liveClass->status)]; @endphp
+            <article class="student-list-item">
+                <div class="student-list-item__body">
+                    <h2 class="student-list-item__title">{{ $liveClass->localized_name }}</h2>
+                    <div class="student-list-item__meta">
+                        <span>{{ $liveClass->course?->localized_name }}</span>
+                        @if ($liveClass->scheduled_at)
+                            <span>{{ $liveClass->scheduled_at->translatedFormat('j F Y - g:i A') }}</span>
+                        @endif
                     </div>
-                @endif
+                </div>
+                <span class="badge {{ $badgeClass }}">{{ custom_trans($badgeText, 'front') }}</span>
+                <a href="{{ route('live-classes.show', $liveClass) }}" class="btn btn-brand">{{ custom_trans('Open', 'front') }}</a>
+            </article>
+        @empty
+            <div class="text-center py-5">
+                <i class="fas fa-video fa-3x text-muted mb-3" aria-hidden="true"></i>
+                <p class="text-muted mb-4">{{ custom_trans('No live classes yet', 'front') }}</p>
+                <a href="{{ route('student.my-courses') }}" class="btn btn-brand">{{ custom_trans('My Courses', 'front') }}</a>
             </div>
-        </div>
+        @endforelse
+
+        @if ($liveClasses->hasPages())
+            <div class="d-flex justify-content-center mt-4">{{ $liveClasses->links() }}</div>
+        @endif
     </div>
 @endsection

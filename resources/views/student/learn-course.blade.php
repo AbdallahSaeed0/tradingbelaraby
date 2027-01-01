@@ -781,6 +781,13 @@
                 }, 300);
             }
 
+            // Opened from the homework list (?tab=homework)
+            const requestedTab = new URLSearchParams(window.location.search).get('tab');
+            const requestedTabEl = requestedTab === 'homework' ? document.getElementById('homework-tab') : null;
+            if (requestedTabEl) {
+                setTimeout(function() { bootstrap.Tab.getOrCreateInstance(requestedTabEl).show(); }, 300);
+            }
+
             const sharedLectureId = new URLSearchParams(window.location.search).get('lecture');
             if (sharedLectureId) {
                 setTimeout(function() {

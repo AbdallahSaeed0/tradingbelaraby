@@ -215,6 +215,11 @@ class AdminsController extends Controller
 
         $admin->delete();
 
+        // The list page deletes with fetch and reads JSON
+        if (request()->expectsJson()) {
+            return response()->json(['success' => true, 'message' => 'Admin deleted successfully.']);
+        }
+
         return redirect()->route('admin.admins.index')
             ->with('success', 'Admin deleted successfully.');
     }

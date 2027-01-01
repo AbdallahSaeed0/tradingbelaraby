@@ -147,7 +147,7 @@
         }
         .search-cat:hover { background: #f1f5f9; color: #17506b; }
         .search-cat.is-active { background: #17506b; color: #fff; }
-        .search-cat.is-empty:not(.is-active) { color: #94a3b8; }
+        .search-cat.is-empty:not(.is-active) { color: #64748b; }
         .search-cat-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .search-cat-count {
             flex: 0 0 auto;

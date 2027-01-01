@@ -8,7 +8,7 @@
 
 /* Hero */
 .notif-hero {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #1c6a8a 0%, #0f4257 100%);
     padding: 60px 0 48px;
     color: white;
     text-align: center;
@@ -55,8 +55,8 @@
     gap: 8px;
     padding: 9px 18px;
     border-radius: 10px;
-    border: 2px solid #7c3aed;
-    color: #7c3aed;
+    border: 2px solid #17506b;
+    color: #17506b;
     background: transparent;
     font-size: 0.875rem;
     font-weight: 600;
@@ -65,7 +65,7 @@
 }
 
 .btn-mark-all:hover {
-    background: #7c3aed;
+    background: #17506b;
     color: white;
 }
 
@@ -94,7 +94,7 @@
     bottom: 0;
     right: 0;          /* RTL: right side */
     width: 4px;
-    background: linear-gradient(180deg, #667eea, #764ba2);
+    background: linear-gradient(180deg, #1c6a8a, #0f4257);
     border-radius: 0 14px 14px 0;
 }
 
@@ -124,7 +124,7 @@
     flex-shrink: 0;
 }
 
-.notif-type-icon.t-primary  { background: #ede9fe; color: #7c3aed; }
+.notif-type-icon.t-primary  { background: #e3f0f5; color: #17506b; }
 .notif-type-icon.t-danger   { background: #fee2e2; color: #dc2626; }
 .notif-type-icon.t-warning  { background: #fef9c3; color: #ca8a04; }
 .notif-type-icon.t-success  { background: #dcfce7; color: #16a34a; }
@@ -148,7 +148,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    background: #7c3aed;
+    background: #17506b;
     color: white;
     font-size: 10px;
     font-weight: 700;
@@ -158,7 +158,7 @@
 
 .notif-time {
     font-size: 0.78rem;
-    color: #9ca3af;
+    color: #64748b;
     display: flex;
     align-items: center;
     gap: 4px;
@@ -193,8 +193,8 @@
     gap: 6px;
     padding: 6px 14px;
     border-radius: 8px;
-    border: 1.5px solid #7c3aed;
-    color: #7c3aed;
+    border: 1.5px solid #17506b;
+    color: #17506b;
     background: transparent;
     font-size: 0.8rem;
     font-weight: 600;
@@ -203,7 +203,7 @@
 }
 
 .btn-notif-view:hover {
-    background: #7c3aed;
+    background: #17506b;
     color: white;
     text-decoration: none;
 }
@@ -262,7 +262,7 @@
 .notif-unread-pill {
     width: 10px;
     height: 10px;
-    background: #7c3aed;
+    background: #17506b;
     border-radius: 50%;
     flex-shrink: 0;
 }
@@ -294,7 +294,7 @@
 }
 
 .notif-empty p {
-    color: #9ca3af;
+    color: #64748b;
     font-size: 0.9rem;
     margin-bottom: 24px;
 }

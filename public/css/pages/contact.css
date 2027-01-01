@@ -63,10 +63,10 @@
   justify-content: center;
   font-size: 2rem;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  color: #ff7043;
+  color: #c2410c;
 }
 .text-orange {
-  color: #ff7043 !important;
+  color: #c2410c !important;
 }
 
 /* Map Section */
@@ -94,12 +94,12 @@
 .contact-form .input-group-text {
   background: #fff;
   border: none;
-  color: #ff7043;
+  color: #c2410c;
   font-size: 1.1rem;
   border-radius: 0 12px 12px 0;
 }
 .btn-orange {
-  background: #f15a29;
+  background: #cf4512;
   color: #fff;
   border: none;
   border-radius: 8px;
@@ -110,7 +110,7 @@
 }
 .btn-orange:hover,
 .btn-orange:focus {
-  background: #d94e1f;
+  background: #b93a0c;
   color: #fff;
 }
 
