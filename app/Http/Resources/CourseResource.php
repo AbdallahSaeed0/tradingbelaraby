@@ -14,6 +14,8 @@ class CourseResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $hasDiscount = !$this->is_free && $this->price > 0 && $this->is_discounted;
+
         return [
             'id' => (string) $this->id,
             'title_en' => $this->name,
@@ -21,6 +23,12 @@ class CourseResource extends JsonResource
             'description_en' => $this->description,
             'description_ar' => $this->description_ar,
             'price' => (float) $this->price,
+            // Running discount, null when there is none. The app counts down to discount_ends_at using
+            // server_time (not the phone's clock) and hides it for students who already have the course.
+            'original_price' => $hasDiscount ? (float) $this->original_price : null,
+            'discount_percentage' => $hasDiscount ? $this->discount_percentage : null,
+            'discount_ends_at' => $this->discountCountdownEndsAt()?->copy()->utc()->toIso8601String(),
+            'server_time' => now()->utc()->toIso8601String(),
             'is_free' => (bool) $this->is_free,
             'instructor_id' => (string) $this->instructor_id,
             'instructor_name' => $this->instructor ? $this->instructor->name : null,
